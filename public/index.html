@@ -1,0 +1,181 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TRUCOIN</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#21150d;
+ color:#f5dfad;
+ font-family:Georgia,serif;
+}
+header{
+ text-align:center;
+ padding:30px 10px;
+ background:#352315;
+ border-bottom:4px solid #bd9147;
+}
+.logo{
+ font-size:42px;
+ font-weight:bold;
+ letter-spacing:5px;
+ color:#f5d27e;
+}
+header p{font-size:12px;letter-spacing:3px}
+main{max-width:460px;margin:auto;padding:20px}
+.profile{
+ display:flex;
+ justify-content:space-between;
+ background:#38291b;
+ padding:16px;
+ border:1px solid #a77d3d;
+ border-radius:10px;
+}
+h2{
+ text-align:center;
+ color:#e8c477;
+ margin-top:30px;
+}
+.table{
+ background:radial-gradient(#287b4b,#064026);
+ border:10px solid #79502b;
+ outline:2px solid #d2a95f;
+ border-radius:100px;
+ padding:35px 10px;
+ text-align:center;
+ margin:25px 0;
+}
+.cards{display:flex;justify-content:center;gap:10px}
+.card{
+ width:65px;height:95px;
+ background:#fffdf4;
+ border-radius:7px;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ font-size:32px;
+ box-shadow:2px 4px 5px #0008;
+}
+button{
+ width:100%;
+ padding:17px;
+ margin:8px 0;
+ border-radius:9px;
+ border:1px solid #d5b46d;
+ background:linear-gradient(#b68a43,#805522);
+ color:white;
+ font-size:17px;
+ font-weight:bold;
+}
+.green{background:#285239}
+.dark{background:#38291b}
+#panel{
+ display:none;
+ background:#38291b;
+ padding:20px;
+ border:1px solid #bd9147;
+ border-radius:12px;
+ text-align:center;
+ margin-top:20px;
+}
+input{
+ width:100%;
+ padding:15px;
+ text-align:center;
+ font-size:18px;
+}
+footer{text-align:center;padding:25px;font-size:12px}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">TRUCOIN</div>
+ <p>EL AUTÉNTICO TRUCO ARGENTINO</p>
+</header>
+
+<main>
+ <div class="profile">
+  <span>👤 Jugador</span>
+  <span>🪙 Mi cuenta</span>
+ </div>
+
+ <h2>¡BIENVENIDO A LA MESA!</h2>
+
+ <div class="table">
+  <div class="cards">
+   <div class="card">⚔️</div>
+   <div class="card">🪙</div>
+   <div class="card">🏆</div>
+  </div>
+  <p>TRUCOIN · MESA ARGENTINA</p>
+ </div>
+
+ <h2>ELEGÍ TU PARTIDA</h2>
+
+ <button onclick="abrir('uno')">🃏 JUGAR 1 CONTRA 1</button>
+ <button onclick="abrir('dos')">🃏 JUGAR 2 CONTRA 2</button>
+ <button class="green" onclick="abrir('crear')">+ CREAR PARTIDA PRIVADA</button>
+ <button class="dark" onclick="abrir('entrar')">🔑 INGRESAR CON CÓDIGO</button>
+
+ <div id="panel">
+  <h2 id="titulo"></h2>
+  <div id="contenido"></div>
+  <button class="dark" onclick="cerrar()">VOLVER</button>
+ </div>
+</main>
+
+<footer>TRUCOIN © 2026</footer>
+
+<script>
+function abrir(tipo){
+ const panel=document.getElementById("panel");
+ const titulo=document.getElementById("titulo");
+ const contenido=document.getElementById("contenido");
+
+ panel.style.display="block";
+
+ if(tipo==="uno"){
+  titulo.innerText="PARTIDA 1 CONTRA 1";
+  contenido.innerHTML="<p>Partida individual</p><p>15 puntos · Sin flor</p>";
+ }
+
+ if(tipo==="dos"){
+  titulo.innerText="PARTIDA 2 CONTRA 2";
+  contenido.innerHTML="<p>Partida por parejas</p><p>15 puntos · Sin flor</p><p>Cartas visibles entre compañeros</p>";
+ }
+
+ if(tipo==="crear"){
+  titulo.innerText="CREAR PARTIDA";
+  contenido.innerHTML="<p>Configuración de mesa próximamente.</p>";
+ }
+
+ if(tipo==="entrar"){
+  titulo.innerText="INGRESAR A UNA MESA";
+  contenido.innerHTML='<input id="codigo" placeholder="CÓDIGO DE INVITACIÓN"><button onclick="entrar()">INGRESAR</button>';
+ }
+
+ panel.scrollIntoView({behavior:"smooth"});
+}
+
+function entrar(){
+ const codigo=document.getElementById("codigo").value.trim();
+ if(!codigo){
+  alert("Ingresá un código");
+  return;
+ }
+ alert("La conexión online se implementará en el próximo paso.");
+}
+
+function cerrar(){
+ document.getElementById("panel").style.display="none";
+}
+</script>
+
+</body>
+                                                  </html>
+                                                  
