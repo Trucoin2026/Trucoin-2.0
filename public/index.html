@@ -8,68 +8,76 @@
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;
- background:#21150d;
- color:#f5dfad;
- font-family:Georgia,serif;
- text-align:center;
+ margin:0;background:#1d120b;color:#f5dfad;
+ font-family:Georgia,serif;text-align:center;
 }
 header{
- padding:25px;
- background:#352315;
+ padding:18px;background:#352315;
  border-bottom:4px solid #bd9147;
 }
-.logo{
- font-size:40px;
- font-weight:bold;
- letter-spacing:5px;
- color:#f5d27e;
-}
-main{max-width:500px;margin:auto;padding:20px}
+.logo{font-size:35px;font-weight:bold;letter-spacing:5px;color:#f5d27e}
+main{max-width:520px;margin:auto;padding:15px}
 button{
- width:100%;
- padding:16px;
- margin:8px 0;
- border-radius:9px;
- border:1px solid #d5b46d;
+ width:100%;padding:16px;margin:8px 0;
+ border-radius:9px;border:1px solid #d5b46d;
  background:linear-gradient(#b68a43,#805522);
- color:white;
- font-size:17px;
- font-weight:bold;
+ color:white;font-size:17px;font-weight:bold;
 }
 .table{
- background:radial-gradient(#287b4b,#064026);
- border:9px solid #79502b;
- border-radius:45px;
- padding:25px 10px;
- margin:20px 0;
+ background:radial-gradient(#25804c,#064026);
+ border:10px solid #79502b;
+ outline:2px solid #d2a95f;
+ border-radius:55px;padding:20px 10px;
+ margin:18px 0;min-height:440px;
+ box-shadow:inset 0 0 25px #001d0d;
 }
+h2,h3{color:#f5d27e}
+.score{font-size:23px;margin:15px}
 .cards{
- display:flex;
- justify-content:center;
- gap:12px;
- flex-wrap:wrap;
+ display:flex;justify-content:center;
+ gap:8px;flex-wrap:wrap;min-height:105px;
 }
 .card{
- width:85px;
- height:125px;
- background:#fffdf4;
- color:#222;
- border:2px solid #d5bd87;
- border-radius:8px;
- display:flex;
- flex-direction:column;
- justify-content:space-between;
- padding:8px;
- font-size:19px;
- font-weight:bold;
- box-shadow:2px 4px 6px #0008;
+ width:76px;height:112px;
+ background:#fffdf2;color:#242018;
+ border:2px solid #d9c28b;border-radius:8px;
+ padding:7px 5px;display:flex;
+ flex-direction:column;justify-content:space-between;
+ box-shadow:2px 4px 7px #0008;
+ position:relative;overflow:hidden;
 }
-.card .figure{font-size:38px;align-self:center}
-.red{color:#bd2929}
-#juego{display:none}
-#resultado{min-height:35px;margin:15px}
-#marcador{font-size:20px;color:#f5d27e}
+.card .rank{font-size:16px;font-weight:bold;text-align:left}
+.card .suit{font-size:35px;line-height:1.1}
+.card .name{font-size:10px;font-weight:bold;letter-spacing:1px}
+.card.red{color:#a52b20}
+.card.back{
+ background:repeating-linear-gradient(45deg,#244e36,#244e36 5px,#356c48 5px,#356c48 10px);
+ border:3px double #e1c77d;color:#f5d27e;
+ justify-content:center;font-size:17px;
+}
+.played-area{
+ background:#164b30aa;border:1px solid #b99452;
+ border-radius:20px;padding:12px;margin:16px 0;
+ min-height:125px;
+}
+.trick{
+ display:flex;justify-content:center;align-items:center;
+ gap:18px;margin:10px 0;padding:8px;
+ border-bottom:1px solid #ffffff35;
+}
+.trick:last-child{border-bottom:0}
+.played-card{
+ animation:tirar .55s ease-out both;
+}
+@keyframes tirar{
+ 0%{transform:translateY(-45px) scale(.65) rotate(-12deg);opacity:0}
+ 70%{transform:translateY(5px) scale(1.05) rotate(3deg)}
+ 100%{transform:translateY(0) scale(1) rotate(0);opacity:1}
+}
+#game{display:none}
+#result{min-height:45px;line-height:1.5;padding:8px}
+#menu{margin-top:25px}
+.small{font-size:12px;color:#e7d4a8}
 </style>
 </head>
 <body>
@@ -81,159 +89,181 @@ button{
 
 <main>
 
-<div id="inicio">
+<div id="home">
  <h2>¡BIENVENIDO A LA MESA!</h2>
  <div class="table">
   <h2>🃏 TRUCOIN 🃏</h2>
   <p>MESA ARGENTINA</p>
  </div>
- <button onclick="nuevaPartida()">JUGAR 1 CONTRA 1</button>
+ <button onclick="newGame()">JUGAR 1 CONTRA 1</button>
  <button onclick="alert('El modo 2 contra 2 estará disponible próximamente.')">JUGAR 2 CONTRA 2</button>
- <button onclick="alert('Las salas privadas se habilitarán próximamente.')">CREAR PARTIDA PRIVADA</button>
+ <button onclick="alert('Las salas privadas estarán disponibles próximamente.')">CREAR PARTIDA PRIVADA</button>
 </div>
 
-<div id="juego">
+<div id="game">
  <h2>PARTIDA 1 CONTRA 1</h2>
- <div id="marcador">Vos: 0 - Rival: 0</div>
+ <div class="score" id="score">Vos: 0 - Rival: 0</div>
 
  <div class="table">
-  <h3>COMPUTADORA</h3>
-  <div id="cartasBot" class="cards"></div>
-  <div id="resultado"></div>
-  <h3>TUS CARTAS</h3>
-  <div id="misCartas" class="cards"></div>
- </div>
 
- <button onclick="volver()">VOLVER AL MENÚ</button>
+  <h3>COMPUTADORA</h3>
+  <div id="botCards" class="cards"></div>
+
+  <div class="played-area">
+   <h3> CARTAS JUGADAS </h3>
+   <div id="played"></div>
+   <div id="result"></div>
+  </div>
+
+  <h3>TUS CARTAS</h3>
+  <div id="myCards" class="cards"></div>
+
+ </div>
+ <p class="small">Tocá una carta para jugarla.</p>
+ <button onclick="newGame()">NUEVA PARTIDA</button>
+ <button onclick="backHome()">VOLVER AL MENÚ</button>
 </div>
 
 </main>
 
 <script>
-let partida=null;
+let game=null;
 
-const nombres={
- espadas:"♠",
- bastos:"♣",
- oros:"♦",
- copas:"♥"
+const suits={
+ espadas:{symbol:"⚔",name:"ESPADAS",red:false},
+ bastos:{symbol:"🌿",name:"BASTOS",red:false},
+ oros:{symbol:"🪙",name:"OROS",red:true},
+ copas:{symbol:"🏆",name:"COPAS",red:true}
 };
 
-function dibujarCarta(carta, indice){
+function rankName(value){
+ if(value===10)return "SOTA";
+ if(value===11)return "CABALLO";
+ if(value===12)return "REY";
+ return String(value);
+}
+
+function makeCard(card,clickIndex=null){
+ const suit=suits[card.palo];
  const div=document.createElement("div");
- div.className="card";
-
- const simbolo=nombres[carta.palo];
- const rojo=carta.palo==="oros"||carta.palo==="copas";
-
- if(rojo) div.classList.add("red");
-
- let valor=carta.valor;
- let nombre=valor;
-
- if(valor===10) nombre="Sota";
- if(valor===11) nombre="Caballo";
- if(valor===12) nombre="Rey";
-
+ div.className="card"+(suit.red?" red":"");
  div.innerHTML=
-  "<span>"+nombre+"</span>"+
-  "<span class='figure'>"+simbolo+"</span>"+
-  "<span>"+simbolo+"</span>";
+  '<div class="rank">'+rankName(card.valor)+'</div>'+
+  '<div class="suit">'+suit.symbol+'</div>'+
+  '<div class="name">'+suit.name+'</div>';
 
- if(indice!==null){
+ if(clickIndex!==null){
   div.style.cursor="pointer";
-  div.onclick=()=>jugar(indice);
+  div.onclick=()=>playCard(clickIndex);
  }
  return div;
 }
 
-async function nuevaPartida(){
+function makeBack(){
+ const div=document.createElement("div");
+ div.className="card back";
+ div.innerHTML="<strong>TRUCOIN</strong><span>🃏</span>";
+ return div;
+}
+
+async function newGame(){
  try{
-  const respuesta=await fetch("/api/partida/nueva",{
-   method:"POST"
-  });
+  const response=await fetch("/api/partida/nueva",{method:"POST"});
+  if(!response.ok)throw new Error();
+  game=await response.json();
 
-  if(!respuesta.ok) throw new Error();
-
-  partida=await respuesta.json();
-
-  document.getElementById("inicio").style.display="none";
-  document.getElementById("juego").style.display="block";
-
-  mostrarPartida();
- }catch(error){
-  alert("No se pudo iniciar la partida. Esperá a que Render termine de actualizar el servidor.");
+  document.getElementById("home").style.display="none";
+  document.getElementById("game").style.display="block";
+  document.getElementById("played").innerHTML="";
+  document.getElementById("result").innerText="";
+  render();
+ }catch(e){
+  alert("No se pudo iniciar. Esperá a que Render termine de actualizar.");
  }
 }
 
-function mostrarPartida(){
- document.getElementById("marcador").innerText=
-  "Vos: "+partida.puntosJugador+
-  " - Rival: "+partida.puntosBot;
+function render(){
+ document.getElementById("score").innerText=
+  "Vos: "+game.puntosJugador+" - Rival: "+game.puntosBot;
 
- const misCartas=document.getElementById("misCartas");
- const cartasBot=document.getElementById("cartasBot");
+ const mine=document.getElementById("myCards");
+ const bot=document.getElementById("botCards");
+ mine.innerHTML="";
+ bot.innerHTML="";
 
- misCartas.innerHTML="";
- cartasBot.innerHTML="";
-
- partida.cartas.forEach((carta,i)=>{
-  misCartas.appendChild(dibujarCarta(carta,i));
+ game.cartas.forEach((card,index)=>{
+  mine.appendChild(makeCard(card,index));
  });
 
- for(let i=0;i<3-partida.cartasJugadas.length;i++){
-  const dorso=document.createElement("div");
-  dorso.className="card";
-  dorso.style.background="#285239";
-  dorso.innerHTML="<span>TRUCOIN</span><span>🂠</span>";
-  cartasBot.appendChild(dorso);
+ const remaining=3-game.cartasJugadas.length;
+ for(let i=0;i<remaining;i++){
+  bot.appendChild(makeBack());
+ }
+
+ const played=document.getElementById("played");
+ played.innerHTML="";
+
+ game.cartasJugadas.forEach((trick,index)=>{
+  const row=document.createElement("div");
+  row.className="trick";
+
+  const botCard=makeCard(trick.bot);
+  const myCard=makeCard(trick.jugador);
+
+  botCard.classList.add("played-card");
+  myCard.classList.add("played-card");
+
+  const label=document.createElement("span");
+  label.innerText="Baza "+(index+1);
+  label.className="small";
+
+  row.appendChild(botCard);
+  row.appendChild(label);
+  row.appendChild(myCard);
+  played.appendChild(row);
+ });
+
+ if(game.estado==="terminada"){
+  document.getElementById("result").innerText=
+   game.puntosJugador>game.puntosBot?
+   "¡Ganaste la mano!":
+   game.puntosJugador<game.puntosBot?
+   "La computadora ganó la mano.":
+   "¡Empate!";
  }
 }
 
-async function jugar(indice){
- if(!partida || partida.estado!=="jugando") return;
+async function playCard(index){
+ if(!game||game.estado!=="jugando")return;
 
  try{
-  const respuesta=await fetch(
-   "/api/partida/"+partida.id+"/jugar",
+  const response=await fetch(
+   "/api/partida/"+game.id+"/jugar",
    {
     method:"POST",
     headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({indice})
+    body:JSON.stringify({indice:index})
    }
   );
 
-  const datos=await respuesta.json();
-
-  if(!respuesta.ok){
-   alert(datos.error);
+  const data=await response.json();
+  if(!response.ok){
+   alert(data.error);
    return;
   }
 
-  partida=datos.partida;
+  game=data.partida;
+  render();
 
-  document.getElementById("resultado").innerText=
-   "Vos jugaste "+datos.cartaJugador.valor+
-   " de "+datos.cartaJugador.palo+
-   " · Rival: "+datos.cartaBot.valor+
-   " de "+datos.cartaBot.palo+
-   " · Ganó: "+datos.resultado;
-
-  mostrarPartida();
-
-  if(partida.estado==="terminada"){
-   document.getElementById("resultado").innerText+=
-    " · FIN DE LA MANO";
-  }
- }catch(error){
-  alert("Error de conexión con el servidor.");
+ }catch(e){
+  alert("Error de conexión.");
  }
 }
 
-function volver(){
- partida=null;
- document.getElementById("juego").style.display="none";
- document.getElementById("inicio").style.display="block";
+function backHome(){
+ game=null;
+ document.getElementById("game").style.display="none";
+ document.getElementById("home").style.display="block";
 }
 </script>
 
