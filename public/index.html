@@ -12,57 +12,23 @@ body{
  background:#21150d;
  color:#f5dfad;
  font-family:Georgia,serif;
+ text-align:center;
 }
 header{
- text-align:center;
- padding:30px 10px;
+ padding:25px;
  background:#352315;
  border-bottom:4px solid #bd9147;
 }
 .logo{
- font-size:42px;
+ font-size:40px;
  font-weight:bold;
  letter-spacing:5px;
  color:#f5d27e;
 }
-header p{font-size:12px;letter-spacing:3px}
-main{max-width:460px;margin:auto;padding:20px}
-.profile{
- display:flex;
- justify-content:space-between;
- background:#38291b;
- padding:16px;
- border:1px solid #a77d3d;
- border-radius:10px;
-}
-h2{
- text-align:center;
- color:#e8c477;
- margin-top:30px;
-}
-.table{
- background:radial-gradient(#287b4b,#064026);
- border:10px solid #79502b;
- outline:2px solid #d2a95f;
- border-radius:100px;
- padding:35px 10px;
- text-align:center;
- margin:25px 0;
-}
-.cards{display:flex;justify-content:center;gap:10px}
-.card{
- width:65px;height:95px;
- background:#fffdf4;
- border-radius:7px;
- display:flex;
- justify-content:center;
- align-items:center;
- font-size:32px;
- box-shadow:2px 4px 5px #0008;
-}
+main{max-width:500px;margin:auto;padding:20px}
 button{
  width:100%;
- padding:17px;
+ padding:16px;
  margin:8px 0;
  border-radius:9px;
  border:1px solid #d5b46d;
@@ -71,24 +37,39 @@ button{
  font-size:17px;
  font-weight:bold;
 }
-.green{background:#285239}
-.dark{background:#38291b}
-#panel{
- display:none;
- background:#38291b;
- padding:20px;
- border:1px solid #bd9147;
- border-radius:12px;
- text-align:center;
- margin-top:20px;
+.table{
+ background:radial-gradient(#287b4b,#064026);
+ border:9px solid #79502b;
+ border-radius:45px;
+ padding:25px 10px;
+ margin:20px 0;
 }
-input{
- width:100%;
- padding:15px;
- text-align:center;
- font-size:18px;
+.cards{
+ display:flex;
+ justify-content:center;
+ gap:12px;
+ flex-wrap:wrap;
 }
-footer{text-align:center;padding:25px;font-size:12px}
+.card{
+ width:85px;
+ height:125px;
+ background:#fffdf4;
+ color:#222;
+ border:2px solid #d5bd87;
+ border-radius:8px;
+ display:flex;
+ flex-direction:column;
+ justify-content:space-between;
+ padding:8px;
+ font-size:19px;
+ font-weight:bold;
+ box-shadow:2px 4px 6px #0008;
+}
+.card .figure{font-size:38px;align-self:center}
+.red{color:#bd2929}
+#juego{display:none}
+#resultado{min-height:35px;margin:15px}
+#marcador{font-size:20px;color:#f5d27e}
 </style>
 </head>
 <body>
@@ -99,83 +80,162 @@ footer{text-align:center;padding:25px;font-size:12px}
 </header>
 
 <main>
- <div class="profile">
-  <span>👤 Jugador</span>
-  <span>🪙 Mi cuenta</span>
- </div>
 
+<div id="inicio">
  <h2>¡BIENVENIDO A LA MESA!</h2>
+ <div class="table">
+  <h2>🃏 TRUCOIN 🃏</h2>
+  <p>MESA ARGENTINA</p>
+ </div>
+ <button onclick="nuevaPartida()">JUGAR 1 CONTRA 1</button>
+ <button onclick="alert('El modo 2 contra 2 estará disponible próximamente.')">JUGAR 2 CONTRA 2</button>
+ <button onclick="alert('Las salas privadas se habilitarán próximamente.')">CREAR PARTIDA PRIVADA</button>
+</div>
+
+<div id="juego">
+ <h2>PARTIDA 1 CONTRA 1</h2>
+ <div id="marcador">Vos: 0 - Rival: 0</div>
 
  <div class="table">
-  <div class="cards">
-   <div class="card">⚔️</div>
-   <div class="card">🪙</div>
-   <div class="card">🏆</div>
-  </div>
-  <p>TRUCOIN · MESA ARGENTINA</p>
+  <h3>COMPUTADORA</h3>
+  <div id="cartasBot" class="cards"></div>
+  <div id="resultado"></div>
+  <h3>TUS CARTAS</h3>
+  <div id="misCartas" class="cards"></div>
  </div>
 
- <h2>ELEGÍ TU PARTIDA</h2>
+ <button onclick="volver()">VOLVER AL MENÚ</button>
+</div>
 
- <button onclick="abrir('uno')">🃏 JUGAR 1 CONTRA 1</button>
- <button onclick="abrir('dos')">🃏 JUGAR 2 CONTRA 2</button>
- <button class="green" onclick="abrir('crear')">+ CREAR PARTIDA PRIVADA</button>
- <button class="dark" onclick="abrir('entrar')">🔑 INGRESAR CON CÓDIGO</button>
-
- <div id="panel">
-  <h2 id="titulo"></h2>
-  <div id="contenido"></div>
-  <button class="dark" onclick="cerrar()">VOLVER</button>
- </div>
 </main>
 
-<footer>TRUCOIN © 2026</footer>
-
 <script>
-function abrir(tipo){
- const panel=document.getElementById("panel");
- const titulo=document.getElementById("titulo");
- const contenido=document.getElementById("contenido");
+let partida=null;
 
- panel.style.display="block";
+const nombres={
+ espadas:"♠",
+ bastos:"♣",
+ oros:"♦",
+ copas:"♥"
+};
 
- if(tipo==="uno"){
-  titulo.innerText="PARTIDA 1 CONTRA 1";
-  contenido.innerHTML="<p>Partida individual</p><p>15 puntos · Sin flor</p>";
+function dibujarCarta(carta, indice){
+ const div=document.createElement("div");
+ div.className="card";
+
+ const simbolo=nombres[carta.palo];
+ const rojo=carta.palo==="oros"||carta.palo==="copas";
+
+ if(rojo) div.classList.add("red");
+
+ let valor=carta.valor;
+ let nombre=valor;
+
+ if(valor===10) nombre="Sota";
+ if(valor===11) nombre="Caballo";
+ if(valor===12) nombre="Rey";
+
+ div.innerHTML=
+  "<span>"+nombre+"</span>"+
+  "<span class='figure'>"+simbolo+"</span>"+
+  "<span>"+simbolo+"</span>";
+
+ if(indice!==null){
+  div.style.cursor="pointer";
+  div.onclick=()=>jugar(indice);
  }
-
- if(tipo==="dos"){
-  titulo.innerText="PARTIDA 2 CONTRA 2";
-  contenido.innerHTML="<p>Partida por parejas</p><p>15 puntos · Sin flor</p><p>Cartas visibles entre compañeros</p>";
- }
-
- if(tipo==="crear"){
-  titulo.innerText="CREAR PARTIDA";
-  contenido.innerHTML="<p>Configuración de mesa próximamente.</p>";
- }
-
- if(tipo==="entrar"){
-  titulo.innerText="INGRESAR A UNA MESA";
-  contenido.innerHTML='<input id="codigo" placeholder="CÓDIGO DE INVITACIÓN"><button onclick="entrar()">INGRESAR</button>';
- }
-
- panel.scrollIntoView({behavior:"smooth"});
+ return div;
 }
 
-function entrar(){
- const codigo=document.getElementById("codigo").value.trim();
- if(!codigo){
-  alert("Ingresá un código");
-  return;
+async function nuevaPartida(){
+ try{
+  const respuesta=await fetch("/api/partida/nueva",{
+   method:"POST"
+  });
+
+  if(!respuesta.ok) throw new Error();
+
+  partida=await respuesta.json();
+
+  document.getElementById("inicio").style.display="none";
+  document.getElementById("juego").style.display="block";
+
+  mostrarPartida();
+ }catch(error){
+  alert("No se pudo iniciar la partida. Esperá a que Render termine de actualizar el servidor.");
  }
- alert("La conexión online se implementará en el próximo paso.");
 }
 
-function cerrar(){
- document.getElementById("panel").style.display="none";
+function mostrarPartida(){
+ document.getElementById("marcador").innerText=
+  "Vos: "+partida.puntosJugador+
+  " - Rival: "+partida.puntosBot;
+
+ const misCartas=document.getElementById("misCartas");
+ const cartasBot=document.getElementById("cartasBot");
+
+ misCartas.innerHTML="";
+ cartasBot.innerHTML="";
+
+ partida.cartas.forEach((carta,i)=>{
+  misCartas.appendChild(dibujarCarta(carta,i));
+ });
+
+ for(let i=0;i<3-partida.cartasJugadas.length;i++){
+  const dorso=document.createElement("div");
+  dorso.className="card";
+  dorso.style.background="#285239";
+  dorso.innerHTML="<span>TRUCOIN</span><span>🂠</span>";
+  cartasBot.appendChild(dorso);
+ }
+}
+
+async function jugar(indice){
+ if(!partida || partida.estado!=="jugando") return;
+
+ try{
+  const respuesta=await fetch(
+   "/api/partida/"+partida.id+"/jugar",
+   {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({indice})
+   }
+  );
+
+  const datos=await respuesta.json();
+
+  if(!respuesta.ok){
+   alert(datos.error);
+   return;
+  }
+
+  partida=datos.partida;
+
+  document.getElementById("resultado").innerText=
+   "Vos jugaste "+datos.cartaJugador.valor+
+   " de "+datos.cartaJugador.palo+
+   " · Rival: "+datos.cartaBot.valor+
+   " de "+datos.cartaBot.palo+
+   " · Ganó: "+datos.resultado;
+
+  mostrarPartida();
+
+  if(partida.estado==="terminada"){
+   document.getElementById("resultado").innerText+=
+    " · FIN DE LA MANO";
+  }
+ }catch(error){
+  alert("Error de conexión con el servidor.");
+ }
+}
+
+function volver(){
+ partida=null;
+ document.getElementById("juego").style.display="none";
+ document.getElementById("inicio").style.display="block";
 }
 </script>
 
 </body>
-                                                  </html>
-                                                  
+</html>
