@@ -8,12 +8,11 @@ const server = http.createServer(app);
 const io = new Server(server);
 
 app.use(express.json());
-app.use(express.static("público"));
+app.use(express.static("public"));
 
 const partidas = new Map();
 
 const PALOS = ["espadas", "bastos", "oros", "copas"];
-
 const NOMBRES_SVG = {
   espadas: "swords",
   bastos: "clubs",
@@ -91,12 +90,19 @@ function calcularFlor(cartas) {
   return 20 + cartas.reduce((total, c) => total + valorEnvido(c), 0);
 }
 
+function refrescarRelojTurno(partida) {
+  partida.turnoExpiraEn = partida.manoTerminada || partida.partidaTerminada
+    ? null
+    : Date.now() + 25000;
+}
+
 function comprobarFinPartida(partida) {
   if (partida.puntosJugador >= partida.objetivo) {
     partida.puntosJugador = partida.objetivo;
     partida.partidaTerminada = true;
     partida.manoTerminada = true;
     partida.cantoPendiente = null;
+    partida.turnoExpiraEn = null;
     partida.mensaje = "¡GANASTE LA PARTIDA!";
     return true;
   }
@@ -105,6 +111,7 @@ function comprobarFinPartida(partida) {
     partida.partidaTerminada = true;
     partida.manoTerminada = true;
     partida.cantoPendiente = null;
+    partida.turnoExpiraEn = null;
     partida.mensaje = "El rival ganó la partida.";
     return true;
   }
@@ -117,6 +124,7 @@ function finalizarMano(partida, ganador, puntosOtorgados = null) {
   const puntos = puntosOtorgados ?? partida.puntosTruco;
   partida.manoTerminada = true;
   partida.cantoPendiente = null;
+  partida.turnoExpiraEn = null;
 
   if (ganador === "jugador") {
     partida.puntosJugador += puntos;
@@ -181,7 +189,69 @@ function resolverBazaSiCompleta(partida) {
     partida.mensaje = ganador === "jugador"
       ? "Ganaste la baza. ¡Tu turno!"
       : "El rival ganó la baza. Turno del rival...";
+    refrescarRelojTurno(partida);
   }
+}
+
+function puntosFaltaEnvido(partida, ganador) {
+  const puntosActuales = ganador === "jugador" ? partida.puntosJugador : partida.puntosBot;
+  return Math.max(1, partida.objetivo - puntosActuales);
+}
+
+function resolverTanto(partida, ganador, acepta, puntosRechazo = 1) {
+  const ptsJ = calcularEnvido(partida.cartasJugador);
+  const ptsB = calcularEnvido(partida.cartasBot);
+  const etiqueta = partida.cantoEtiqueta || "ENVIDO";
+
+  partida.cantoPendiente = null;
+  partida.quienCanto = null;
+  partida.envidoCantado = true;
+
+  if (!acepta) {
+    if (ganador === "jugador") {
+      partida.puntosJugador += puntosRechazo;
+      partida.mensaje = `No quisieron el ${etiqueta}. Sumás ${puntosRechazo} ${puntosRechazo === 1 ? "punto" : "puntos"}.`;
+    } else {
+      partida.puntosBot += puntosRechazo;
+      partida.mensaje = `No quisiste el ${etiqueta}. El rival suma ${puntosRechazo} ${puntosRechazo === 1 ? "punto" : "puntos"}.`;
+    }
+    partida.ultimoResultado = {
+      titulo: etiqueta,
+      detalle: acepta ? "" : "No querido — Son buenas",
+      puntosJugador: ptsJ,
+      puntosBot: ptsB,
+      ganador: ganador === "jugador" ? "NOS" : "ELLOS"
+    };
+    partida.puntosEnvidoAcumulados = 0;
+    partida.hayFaltaEnvido = false;
+    comprobarFinPartida(partida);
+    return;
+  }
+
+  const ganadorTanto = ptsJ >= ptsB ? "jugador" : "rival";
+  const puntosEnJuego = partida.hayFaltaEnvido
+    ? puntosFaltaEnvido(partida, ganadorTanto)
+    : Math.max(2, partida.puntosEnvidoAcumulados);
+
+  if (ganadorTanto === "jugador") {
+    partida.puntosJugador += puntosEnJuego;
+    partida.mensaje = `Ganaste el ${etiqueta} (${ptsJ} vs ${ptsB}). Sumás ${puntosEnJuego} puntos.`;
+  } else {
+    partida.puntosBot += puntosEnJuego;
+    partida.mensaje = `El rival ganó el ${etiqueta} (${ptsB} vs ${ptsJ}). Suma ${puntosEnJuego} puntos.`;
+  }
+
+  partida.ultimoResultado = {
+    titulo: etiqueta,
+    detalle: ptsJ === ptsB ? "Parda — Son buenas" : "Son buenas",
+    puntosJugador: ptsJ,
+    puntosBot: ptsB,
+    ganador: ganadorTanto === "jugador" ? "NOS" : "ELLOS"
+  };
+
+  partida.puntosEnvidoAcumulados = 0;
+  partida.hayFaltaEnvido = false;
+  comprobarFinPartida(partida);
 }
 
 function nuevaMano(partida, alternarMano = false) {
@@ -199,13 +269,17 @@ function nuevaMano(partida, alternarMano = false) {
 
   partida.manoTerminada = false;
   partida.cantoPendiente = null;
+  partida.cantoEtiqueta = null;
   partida.quienCanto = null;
+  partida.globoMesa = "Repartiendo...";
 
   partida.trucoNivel = 1;
   partida.puntosTruco = 1;
   partida.quienSubioTruco = null;
 
   partida.envidoCantado = false;
+  partida.puntosEnvidoAcumulados = 0;
+  partida.hayFaltaEnvido = false;
   partida.florPendiente = false;
 
   partida.turno = partida.manoInicial;
@@ -215,14 +289,17 @@ function nuevaMano(partida, alternarMano = false) {
 
   if (partida.florHabilitada && florJ && !florB) {
     partida.florPendiente = true;
+    partida.globoMesa = "¡FLOR!";
     partida.mensaje = "¡Tenés Flor! Podés cantarla.";
   } else if (partida.florHabilitada && florB && !florJ) {
     partida.puntosBot += 3;
+    partida.globoMesa = "¡FLOR!";
     partida.mensaje = "El rival cantó Flor y sumó 3 puntos.";
     comprobarFinPartida(partida);
   } else if (partida.florHabilitada && florJ && florB) {
     const ptsJ = calcularFlor(partida.cartasJugador);
     const ptsB = calcularFlor(partida.cartasBot);
+    partida.globoMesa = "¡FLOR CONTRA FLOR!";
     if (ptsJ >= ptsB) {
       partida.puntosJugador += 3;
       partida.mensaje = `Flor contra Flor (${ptsJ} a ${ptsB}): ganás 3 puntos.`;
@@ -232,10 +309,13 @@ function nuevaMano(partida, alternarMano = false) {
     }
     comprobarFinPartida(partida);
   } else {
+    partida.globoMesa = partida.turno === "jugador" ? "Tu turno" : "Turno rival";
     partida.mensaje = partida.turno === "jugador"
       ? "¡Sos mano! Elegí una carta o cantá."
       : "El rival es mano...";
   }
+
+  refrescarRelojTurno(partida);
 
   if (!partida.manoTerminada && partida.turno === "rival") {
     pasoBot(partida);
@@ -245,16 +325,13 @@ function nuevaMano(partida, alternarMano = false) {
 function elegirCartaBot(partida) {
   if (partida.cartasBot.length === 0) return null;
 
-  // Ordenar cartas del bot de menor a mayor fuerza
   const ordenadas = [...partida.cartasBot].sort((a, b) => fuerza(a) - fuerza(b));
   const jugadaJugador = partida.cartasJugadas.find(j => j.jugador === "jugador");
 
   if (!jugadaJugador) {
-    // Si el bot sale primero, juega una carta media/baja
     return ordenadas[Math.min(1, ordenadas.length - 1)];
   }
 
-  // Si el jugador ya tiró, busca la carta más débil que le gane; si no le gana, tira la más baja
   const ganadora = ordenadas.find(c => fuerza(c) > fuerza(jugadaJugador.carta));
   return ganadora || ordenadas[0];
 }
@@ -266,28 +343,11 @@ function resolverCantoBot(partida) {
 
   if (tipo === "envido") {
     const ptsBot = calcularEnvido(partida.cartasBot);
-    const ptsJug = calcularEnvido(partida.cartasJugador);
-    const acepta = ptsBot >= 23 || Math.random() < 0.55;
-
-    partida.cantoPendiente = null;
-    partida.quienCanto = null;
-    partida.envidoCantado = true;
-
-    if (!acepta) {
-      partida.puntosJugador += 1;
-      partida.mensaje = "El rival no quiso el Envido. Sumás 1 punto.";
-      comprobarFinPartida(partida);
-      return;
-    }
-
-    if (ptsJug >= ptsBot) {
-      partida.puntosJugador += 2;
-      partida.mensaje = `Ganaste el Envido (${ptsJug} vs ${ptsBot}). Sumás 2 puntos.`;
-    } else {
-      partida.puntosBot += 2;
-      partida.mensaje = `El rival ganó el Envido (${ptsBot} vs ${ptsJug}). Suma 2 puntos.`;
-    }
-    comprobarFinPartida(partida);
+    const acepta = partida.hayFaltaEnvido ? ptsBot >= 26 : (ptsBot >= 23 || Math.random() < 0.55);
+    const puntosRechazo = Math.max(1, partida.puntosEnvidoAcumulados - (partida.cantoEtiqueta === "REAL ENVIDO" ? 2 : 1));
+    partida.globoMesa = acepta ? "¡QUIERO!" : "¡NO QUIERO!";
+    resolverTanto(partida, "jugador", acepta, puntosRechazo);
+    refrescarRelojTurno(partida);
     return;
   }
 
@@ -299,14 +359,17 @@ function resolverCantoBot(partida) {
     partida.quienCanto = null;
 
     if (!acepta) {
-      const puntosNoQuerido = partida.trucoNivel - 1; // 1 si cantaste Truco (nivel pasó a 2)
+      const puntosNoQuerido = partida.trucoNivel - 1;
+      partida.globoMesa = "¡NO QUIERO!";
       finalizarMano(partida, "jugador", puntosNoQuerido);
       return;
     }
 
     partida.puntosTruco = partida.trucoNivel;
     partida.quienSubioTruco = "rival";
+    partida.globoMesa = "¡QUIERO!";
     partida.mensaje = `El rival aceptó (${partida.puntosTruco} pts). ¡Tu turno!`;
+    refrescarRelojTurno(partida);
   }
 }
 
@@ -318,7 +381,6 @@ function pasoBot(partida) {
     if (partida.manoTerminada || partida.partidaTerminada) return;
   }
 
-  // Ocasionalmente el bot canta Truco cuando le toca y aún no subió
   if (
     !partida.cantoPendiente &&
     partida.turno === "rival" &&
@@ -330,7 +392,9 @@ function pasoBot(partida) {
     partida.cantoPendiente = "truco";
     partida.quienCanto = "rival";
     const nombresCanto = ["", "", "TRUCO", "RETRUCO", "VALE CUATRO"];
+    partida.globoMesa = `¡${nombresCanto[partida.trucoNivel]}!`;
     partida.mensaje = `¡El rival te cantó ${nombresCanto[partida.trucoNivel]}!`;
+    refrescarRelojTurno(partida);
     return;
   }
 
@@ -340,7 +404,9 @@ function pasoBot(partida) {
 
     partida.cartasBot = partida.cartasBot.filter(c => c.id !== carta.id);
     partida.cartasJugadas.push({ jugador: "rival", carta });
+    partida.globoMesa = `Jugó ${carta.numero} de ${carta.palo}`;
     resolverBazaSiCompleta(partida);
+    refrescarRelojTurno(partida);
   }
 }
 
@@ -358,11 +424,15 @@ function vista(partida) {
     puntosJugador: partida.puntosJugador,
     puntosBot: partida.puntosBot,
     turno: partida.turno,
+    turnoExpiraEn: partida.turnoExpiraEn,
     manoInicial: partida.manoInicial,
     trucoNivel: partida.trucoNivel,
     puntosTruco: partida.puntosTruco,
     cantoPendiente: partida.quienCanto === "rival" ? partida.cantoPendiente : null,
+    cantoEtiqueta: partida.cantoEtiqueta,
     envidoCantado: partida.envidoCantado,
+    globoMesa: partida.globoMesa,
+    ultimoResultado: partida.ultimoResultado,
     mensaje: partida.mensaje,
     manoTerminada: partida.manoTerminada,
     partidaTerminada: partida.partidaTerminada
@@ -388,13 +458,19 @@ app.post("/api/partida/nueva", (req, res) => {
     cartasJugadas: [],
     bazas: [],
     turno: "jugador",
+    turnoExpiraEn: null,
     trucoNivel: 1,
     puntosTruco: 1,
     quienSubioTruco: null,
     cantoPendiente: null,
+    cantoEtiqueta: null,
     quienCanto: null,
     florPendiente: false,
     envidoCantado: false,
+    puntosEnvidoAcumulados: 0,
+    hayFaltaEnvido: false,
+    globoMesa: "Repartiendo...",
+    ultimoResultado: null,
     manoTerminada: false,
     partidaTerminada: false,
     mensaje: "Partida iniciada."
@@ -411,6 +487,7 @@ app.post("/api/partida/:id/siguiente-mano", (req, res) => {
   if (!partida) return res.status(404).json({ error: "Partida no encontrada." });
   if (partida.partidaTerminada) return res.status(400).json({ error: "La partida ya terminó." });
 
+  partida.ultimoResultado = null;
   nuevaMano(partida, true);
   res.json(vista(partida));
 });
@@ -437,8 +514,10 @@ app.post("/api/partida/:id/jugar", (req, res) => {
   const indice = partida.cartasJugador.findIndex(c => c.id === req.body?.cartaId);
   if (indice === -1) return res.status(400).json({ error: "Carta inválida." });
 
+  partida.ultimoResultado = null;
   const [carta] = partida.cartasJugador.splice(indice, 1);
   partida.cartasJugadas.push({ jugador: "jugador", carta });
+  partida.globoMesa = `Jugaste ${carta.numero} de ${carta.palo}`;
 
   resolverBazaSiCompleta(partida);
 
@@ -446,6 +525,7 @@ app.post("/api/partida/:id/jugar", (req, res) => {
     pasoBot(partida);
   }
 
+  refrescarRelojTurno(partida);
   res.json(vista(partida));
 });
 
@@ -465,6 +545,9 @@ app.post("/api/partida/:id/truco", (req, res) => {
   partida.trucoNivel++;
   partida.cantoPendiente = "truco";
   partida.quienCanto = "jugador";
+  const nombresCanto = ["", "", "TRUCO", "RETRUCO", "VALE CUATRO"];
+  partida.cantoEtiqueta = nombresCanto[partida.trucoNivel];
+  partida.globoMesa = `¡${partida.cantoEtiqueta}!`;
 
   resolverCantoBot(partida);
   if (!partida.manoTerminada && !partida.partidaTerminada && partida.turno === "rival" && !partida.cantoPendiente) {
@@ -474,27 +557,59 @@ app.post("/api/partida/:id/truco", (req, res) => {
   res.json(vista(partida));
 });
 
-app.post("/api/partida/:id/envido", (req, res) => {
-  const partida = partidas.get(req.params.id);
-  if (!partida) return res.status(404).json({ error: "Partida no encontrada." });
+function manejarCantoTanto(partida, tipoCanto) {
   if (partida.manoTerminada || partida.partidaTerminada || partida.cantoPendiente) {
-    return res.status(400).json({ error: "No se puede cantar Envido ahora." });
+    return { error: "No se puede cantar tanto ahora." };
   }
   if (partida.bazas.length > 0 || partida.envidoCantado) {
-    return res.status(400).json({ error: "El Envido solo se canta en la primera ronda." });
+    return { error: "Los tantos solo se cantan antes de resolver la primera baza." });
   }
   if (partida.florPendiente || tieneFlor(partida.cartasJugador) || tieneFlor(partida.cartasBot)) {
-    return res.status(400).json({ error: "Hay Flor en juego; no corresponde Envido." });
+    return { error: "Hay Flor en juego; no corresponde canto de envido." });
   }
 
+  const configuracion = {
+    envido: { etiqueta: "ENVIDO", suma: 2, falta: false },
+    "real-envido": { etiqueta: "REAL ENVIDO", suma: 3, falta: false },
+    "falta-envido": { etiqueta: "FALTA ENVIDO", suma: 0, falta: true }
+  }[tipoCanto];
+
   partida.cantoPendiente = "envido";
+  partida.cantoEtiqueta = configuracion.etiqueta;
   partida.quienCanto = "jugador";
+  partida.puntosEnvidoAcumulados += configuracion.suma;
+  if (configuracion.falta) partida.hayFaltaEnvido = true;
+  partida.globoMesa = `¡${configuracion.etiqueta}!`;
 
   resolverCantoBot(partida);
   if (!partida.manoTerminada && !partida.partidaTerminada && partida.turno === "rival" && !partida.cantoPendiente) {
     pasoBot(partida);
   }
 
+  return { ok: true };
+}
+
+app.post("/api/partida/:id/envido", (req, res) => {
+  const partida = partidas.get(req.params.id);
+  if (!partida) return res.status(404).json({ error: "Partida no encontrada." });
+  const r = manejarCantoTanto(partida, "envido");
+  if (r.error) return res.status(400).json({ error: r.error });
+  res.json(vista(partida));
+});
+
+app.post("/api/partida/:id/real-envido", (req, res) => {
+  const partida = partidas.get(req.params.id);
+  if (!partida) return res.status(404).json({ error: "Partida no encontrada." });
+  const r = manejarCantoTanto(partida, "real-envido");
+  if (r.error) return res.status(400).json({ error: r.error });
+  res.json(vista(partida));
+});
+
+app.post("/api/partida/:id/falta-envido", (req, res) => {
+  const partida = partidas.get(req.params.id);
+  if (!partida) return res.status(404).json({ error: "Partida no encontrada." });
+  const r = manejarCantoTanto(partida, "falta-envido");
+  if (r.error) return res.status(400).json({ error: r.error });
   res.json(vista(partida));
 });
 
@@ -505,93 +620,4 @@ app.post("/api/partida/:id/flor", (req, res) => {
     return res.status(400).json({ error: "Flor solo está habilitada en partidas a 30 puntos." });
   }
   if (!tieneFlor(partida.cartasJugador) || !partida.florPendiente) {
-    return res.status(400).json({ error: "No tenés Flor pendiente." });
-  }
-
-  const florJ = calcularFlor(partida.cartasJugador);
-  const florB = calcularFlor(partida.cartasBot);
-
-  if (florJ >= florB) {
-    partida.puntosJugador += 3;
-    partida.mensaje = `¡Cantaste Flor (${florJ}) y sumás 3 puntos!`;
-  } else {
-    partida.puntosBot += 3;
-    partida.mensaje = `Cantaste Flor (${florJ}), pero el rival tenía ${florB} y suma 3 puntos.`;
-  }
-
-  partida.florPendiente = false;
-  comprobarFinPartida(partida);
-
-  res.json(vista(partida));
-});
-
-app.post("/api/partida/:id/responder", (req, res) => {
-  const partida = partidas.get(req.params.id);
-  if (!partida) return res.status(404).json({ error: "Partida no encontrada." });
-  if (!partida.cantoPendiente || partida.quienCanto !== "rival") {
-    return res.status(400).json({ error: "No hay ningún canto del rival pendiente de respuesta." });
-  }
-
-  const acepta = Boolean(req.body?.acepta);
-  const tipo = partida.cantoPendiente;
-
-  partida.cantoPendiente = null;
-  partida.quienCanto = null;
-
-  if (tipo === "envido") {
-    partida.envidoCantado = true;
-    if (!acepta) {
-      partida.puntosBot += 1;
-      partida.mensaje = "No quisiste el Envido. El rival suma 1 punto.";
-      comprobarFinPartida(partida);
-    } else {
-      const ptsJ = calcularEnvido(partida.cartasJugador);
-      const ptsB = calcularEnvido(partida.cartasBot);
-      if (ptsJ >= ptsB) {
-        partida.puntosJugador += 2;
-        partida.mensaje = `Ganaste el Envido (${ptsJ} vs ${ptsB}). Sumás 2 puntos.`;
-      } else {
-        partida.puntosBot += 2;
-        partida.mensaje = `El rival ganó el Envido (${ptsB} vs ${ptsJ}). Suma 2 puntos.`;
-      }
-      comprobarFinPartida(partida);
-    }
-  } else if (tipo === "truco") {
-    if (!acepta) {
-      const puntosNoQuerido = partida.trucoNivel - 1;
-      finalizarMano(partida, "rival", puntosNoQuerido);
-    } else {
-      partida.puntosTruco = partida.trucoNivel;
-      partida.quienSubioTruco = "jugador";
-      partida.mensaje = `Aceptaste (${partida.puntosTruco} pts). ¡Tu turno!`;
-    }
-  }
-
-  if (!partida.manoTerminada && !partida.partidaTerminada && partida.turno === "rival" && !partida.cantoPendiente) {
-    pasoBot(partida);
-  }
-
-  res.json(vista(partida));
-});
-
-app.post("/api/partida/:id/mazo", (req, res) => {
-  const partida = partidas.get(req.params.id);
-  if (!partida) return res.status(404).json({ error: "Partida no encontrada." });
-  if (partida.manoTerminada || partida.partidaTerminada) {
-    return res.status(400).json({ error: "La mano ya terminó." });
-  }
-
-  const puntosAlMazo = partida.envidoCantado ? partida.puntosTruco : Math.max(1, partida.puntosTruco);
-  finalizarMano(partida, "rival", puntosAlMazo);
-  res.json(vista(partida));
-});
-
-io.on("connection", socket => {
-  console.log("Jugador conectado:", socket.id);
-});
-
-const PORT = process.env.PORT || 3000;
-server.listen(PORT, () => {
-  console.log(`TRUCOIN funcionando en el puerto ${PORT}`);
-});
-    
+  
