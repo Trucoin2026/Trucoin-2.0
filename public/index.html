@@ -32,7 +32,6 @@
     flex-direction: column;
   }
 
-  /* CABECERA ESTILO MADERA */
   header {
     text-align: center;
     padding: 12px 10px;
@@ -59,7 +58,7 @@
   main {
     flex: 1;
     width: 100%;
-    max-width: 520px; /* Formato vertical tipo móvil como en el video */
+    max-width: 520px;
     margin: 0 auto;
     padding: 10px;
     display: flex;
@@ -71,7 +70,6 @@
     display: none !important;
   }
 
-  /* PANTALLA DE INICIO */
   .panel-inicio {
     background: linear-gradient(180deg, var(--madera-media), var(--madera-oscura));
     border: 3px solid var(--borde-oro);
@@ -129,15 +127,8 @@
     border-radius: 12px;
     cursor: pointer;
     box-shadow: 0 4px 0 #8a5b08, 0 6px 12px rgba(0,0,0,0.5);
-    transition: transform 0.1s;
   }
 
-  .btn-principal:active {
-    transform: translateY(3px);
-    box-shadow: 0 1px 0 #8a5b08;
-  }
-
-  /* HUD SUPERIOR (MARCADOR NOS / ELLOS) */
   #juego {
     flex: 1;
     display: flex;
@@ -187,6 +178,7 @@
   .estado-mano-bar {
     display: flex;
     justify-content: space-between;
+    align-items: center;
     font-size: 12px;
     color: #ffe299;
     margin-top: 6px;
@@ -194,7 +186,15 @@
     border-top: 1px solid rgba(212, 163, 56, 0.3);
   }
 
-  /* MESA DE JUEGO */
+  .reloj-badge {
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid var(--borde-oro);
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-weight: 800;
+    color: #ffe7a3;
+  }
+
   .mesa-arena {
     flex: 1;
     background: radial-gradient(circle, #1a6642 0%, #0d3b25 100%);
@@ -246,14 +246,25 @@
     height: auto;
   }
 
-  /* CENTRO DE MESA Y GLOBO DE CANTO */
   .centro-mesa {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    margin: 6px 0;
+    gap: 6px;
+    margin: 4px 0;
+  }
+
+  .globo-canto {
+    background: #fff4c2;
+    color: #3a1904;
+    border: 2px solid var(--borde-oro);
+    border-radius: 999px;
+    padding: 3px 14px;
+    font-weight: 900;
+    font-size: 12px;
+    letter-spacing: 0.6px;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.45);
   }
 
   .globo-mensaje {
@@ -266,7 +277,7 @@
     font-size: 14px;
     text-align: center;
     box-shadow: 0 4px 12px rgba(0,0,0,0.5);
-    max-width: 90%;
+    max-width: 92%;
   }
 
   .jugada {
@@ -274,7 +285,6 @@
     height: auto;
   }
 
-  /* MANO DEL JUGADOR */
   .zona-jugador {
     display: flex;
     flex-direction: column;
@@ -300,17 +310,12 @@
     box-shadow: 0 8px 18px rgba(255, 212, 91, 0.45);
   }
 
-  .mi-carta:active {
-    transform: translateY(-14px) scale(1.04);
-  }
-
   .mi-carta.deshabilitada {
     opacity: 0.65;
     cursor: not-allowed;
     pointer-events: none;
   }
 
-  /* CONTROLES INFERIORES (ESTILO BOTONERA DEL VIDEO) */
   .controles-inferiores {
     background: linear-gradient(180deg, var(--madera-media), var(--madera-oscura));
     border: 2px solid var(--borde-oro);
@@ -328,8 +333,8 @@
   }
 
   .btn-accion {
-    padding: 11px 6px;
-    font-size: 13px;
+    padding: 10px 6px;
+    font-size: 12px;
     font-weight: 800;
     border-radius: 9px;
     border: 2px solid var(--oro-brillante);
@@ -383,7 +388,6 @@
     cursor: pointer;
   }
 
-  /* MODAL DE RESPUESTA / FIN DE MANO */
   .modal-overlay {
     position: fixed;
     inset: 0;
@@ -407,15 +411,26 @@
   }
 
   .modal-box h3 {
-    margin: 0 0 10px;
+    margin: 0 0 8px;
     color: var(--oro-brillante);
-    font-size: 22px;
+    font-size: 21px;
   }
 
   .modal-box p {
-    margin: 0 0 16px;
+    margin: 0 0 14px;
     color: #fff3d1;
-    font-size: 15px;
+    font-size: 14px;
+  }
+
+  .resumen-tantos {
+    display: flex;
+    justify-content: space-around;
+    background: rgba(0, 0, 0, 0.35);
+    border: 1px solid rgba(255, 212, 91, 0.45);
+    border-radius: 12px;
+    padding: 10px;
+    margin-bottom: 12px;
+    font-weight: 800;
   }
 
   .modal-botones {
@@ -425,15 +440,15 @@
 
   .modal-botones button {
     flex: 1;
-    padding: 13px;
-    font-size: 15px;
+    padding: 12px;
+    font-size: 14px;
     font-weight: 900;
     border-radius: 10px;
     border: 2px solid #fff;
     cursor: pointer;
   }
 
-  #aceptar {
+  #aceptar, #btnCerrarResultado {
     background: linear-gradient(180deg, #5ce073, #178a2e);
     color: #fff;
   }
@@ -462,7 +477,6 @@
 
 <main>
 
-  <!-- PANTALLA DE INICIO -->
   <section id="inicio" class="panel-inicio">
     <h2>CONFIGURAR PARTIDA</h2>
 
@@ -487,10 +501,8 @@
     </button>
   </section>
 
-  <!-- PANTALLA DE JUEGO -->
   <section id="juego" class="hidden">
 
-    <!-- MARCADOR SUPERIOR -->
     <div class="hud-superior">
       <div class="marcador-grid">
         <div class="equipo-box">
@@ -505,33 +517,32 @@
       <div class="estado-mano-bar">
         <span id="objetivoPartida">A 15 pts · Sin Flor</span>
         <span id="nivelTruco">Mano: 1 pt</span>
+        <span id="relojTurno" class="reloj-badge">25s</span>
       </div>
     </div>
 
-    <!-- MESA -->
     <div class="mesa-arena">
-      <!-- CARTAS RIVAL -->
       <div class="zona-rival">
         <span class="rival-tag">RIVAL</span>
         <div id="cartasBot" class="cartas-fila"></div>
       </div>
 
-      <!-- CENTRO DE MESA -->
       <div class="centro-mesa">
+        <div id="globoCanto" class="globo-canto">Repartiendo...</div>
         <div id="mensaje" class="globo-mensaje">Repartiendo...</div>
         <div id="cartasJugadas" class="cartas-fila"></div>
       </div>
 
-      <!-- TUS CARTAS -->
       <div class="zona-jugador">
         <div id="misCartas" class="mano-abanico"></div>
       </div>
     </div>
 
-    <!-- CONTROLES INFERIORES -->
     <div class="controles-inferiores">
       <div class="grid-cantos">
         <button id="btnEnvido" class="btn-accion" onclick="cantar('envido')">ENVIDO</button>
+        <button id="btnRealEnvido" class="btn-accion" onclick="cantar('real-envido')">REAL ENVIDO</button>
+        <button id="btnFaltaEnvido" class="btn-accion" onclick="cantar('falta-envido')">FALTA ENVIDO</button>
         <button id="btnTruco" class="btn-accion" onclick="cantar('truco')">TRUCO</button>
         <button id="flor" class="btn-accion btn-flor hidden" onclick="cantar('flor')">FLOR</button>
         <button id="btnMazo" class="btn-accion btn-mazo" onclick="irseAlMazo()">MAZO</button>
@@ -557,6 +568,21 @@
     </div>
   </div>
 
+  <!-- MODAL DE RESULTADO DE TANTO -->
+  <div id="modalResultado" class="modal-overlay hidden">
+    <div class="modal-box">
+      <h3 id="tituloResultado">RESULTADO</h3>
+      <div class="resumen-tantos">
+        <span>NOS: <strong id="ptsResultadoNos">0</strong></span>
+        <span>ELLOS: <strong id="ptsResultadoEllos">0</strong></span>
+      </div>
+      <p id="detalleResultado">Son buenas</p>
+      <div class="modal-botones">
+        <button id="btnCerrarResultado" onclick="cerrarModalResultado()">ACEPTAR</button>
+      </div>
+    </div>
+  </div>
+
   <p id="estado"></p>
 
 </main>
@@ -564,6 +590,7 @@
 <script>
 let partida = null;
 let cargando = false;
+let resultadoVistoId = null;
 
 const REVERSO = "https://raw.githubusercontent.com/gjenkins20/spanish-playing-cards-svg/main/card_back.svg";
 
@@ -616,6 +643,22 @@ document.getElementById("objetivo").addEventListener("change", () => {
       : "Partida a 15 puntos: <strong>Sin Flor</strong>";
 });
 
+function actualizarReloj() {
+  const badge = document.getElementById("relojTurno");
+  if (!partida || !partida.turnoExpiraEn || partida.manoTerminada || partida.partidaTerminada) {
+    badge.textContent = "--";
+    return;
+  }
+  const segundos = Math.max(0, Math.ceil((partida.turnoExpiraEn - Date.now()) / 1000));
+  badge.textContent = `${segundos}s`;
+}
+
+setInterval(actualizarReloj, 500);
+
+function cerrarModalResultado() {
+  document.getElementById("modalResultado").classList.add("hidden");
+}
+
 async function nuevaPartida() {
   try {
     if (document.getElementById("modalidad").value === "2") {
@@ -624,6 +667,8 @@ async function nuevaPartida() {
     }
 
     const objetivo = Number(document.getElementById("objetivo").value);
+    resultadoVistoId = null;
+    cerrarModalResultado();
     partida = await pedir("/api/partida/nueva", { objetivo });
 
     document.getElementById("inicio").classList.add("hidden");
@@ -638,26 +683,24 @@ async function nuevaPartida() {
 function dibujar() {
   if (!partida) return;
 
-  // Marcador
   document.getElementById("puntosJugador").textContent = partida.puntosJugador ?? 0;
   document.getElementById("puntosBot").textContent = partida.puntosBot ?? 0;
 
   document.getElementById("objetivoPartida").textContent =
     `A ${partida.objetivo} pts · ${partida.florHabilitada ? "Con Flor" : "Sin Flor"}`;
 
-  // Nivel de Truco
   const nivel = partida.trucoNivel || 1;
   const nombresNivel = ["", "Mano: 1 pt", "Truco: 2 pts", "Retruco: 3 pts", "Vale cuatro: 4 pts"];
   document.getElementById("nivelTruco").textContent = nombresNivel[nivel] || nombresNivel[1];
 
-  // Texto dinámico del botón Truco
   const btnTruco = document.getElementById("btnTruco");
   const textosBotonTruco = ["", "TRUCO", "RETRUCO", "VALE CUATRO", "VALE CUATRO"];
   btnTruco.textContent = textosBotonTruco[nivel] || "TRUCO";
 
-  // Mensaje central
   const partidaGanada =
     (partida.puntosJugador >= partida.objetivo) || (partida.puntosBot >= partida.objetivo);
+
+  document.getElementById("globoCanto").textContent = partida.globoMesa || "En juego";
 
   if (partidaGanada) {
     const ganoJugador = partida.puntosJugador >= partida.objetivo;
@@ -667,7 +710,6 @@ function dibujar() {
     document.getElementById("mensaje").textContent = partida.mensaje || "Tu turno";
   }
 
-  // Cartas del rival (reversos)
   const bot = document.getElementById("cartasBot");
   bot.innerHTML = "";
   const restantes = partida.cartasBotRestantes ?? 0;
@@ -679,7 +721,6 @@ function dibujar() {
     bot.appendChild(img);
   }
 
-  // Cartas jugadas en la mesa
   const mesa = document.getElementById("cartasJugadas");
   mesa.innerHTML = "";
   (partida.cartasJugadas || []).forEach(jugada => {
@@ -690,7 +731,6 @@ function dibujar() {
     mesa.appendChild(img);
   });
 
-  // Cartas propias
   const mano = document.getElementById("misCartas");
   mano.innerHTML = "";
   const bloquearCartas = partida.manoTerminada || partidaGanada || Boolean(partida.cantoPendiente);
@@ -706,7 +746,6 @@ function dibujar() {
     mano.appendChild(img);
   });
 
-  // Botón Flor
   const botonFlor = document.getElementById("flor");
   if (partida.florHabilitada && partida.florPendiente && partida.tieneFlor && !partida.manoTerminada) {
     botonFlor.classList.remove("hidden");
@@ -714,83 +753,20 @@ function dibujar() {
     botonFlor.classList.add("hidden");
   }
 
-  // Modal de respuesta si el backend envía un canto pendiente (Truco o Envido del rival)
   const modalRespuesta = document.getElementById("respuestaTruco");
   if (partida.cantoPendiente && !partida.manoTerminada && !partidaGanada) {
-    const nombreCanto = String(partida.cantoPendiente).toUpperCase();
+    const nombreCanto = String(partida.cantoEtiqueta || partida.cantoPendiente).toUpperCase();
     document.getElementById("tituloRespuesta").textContent = `¡TE CANTARON ${nombreCanto}!`;
     modalRespuesta.classList.remove("hidden");
   } else {
     modalRespuesta.classList.add("hidden");
   }
 
-  // Estado de botones
-  const deshabilitarCantos = partida.manoTerminada || partidaGanada || Boolean(partida.cantoPendiente);
-  document.getElementById("btnEnvido").disabled = deshabilitarCantos || Boolean(partida.envidoCantado);
-  btnTruco.disabled = deshabilitarCantos || nivel >= 4;
-  document.getElementById("btnMazo").disabled = partida.manoTerminada || partidaGanada;
-
-  document.getElementById("btnSiguiente").textContent =
-    partidaGanada ? "NUEVA PARTIDA" : (partida.manoTerminada ? "SIGUIENTE MANO" : "REINICIAR");
-}
-
-async function jugarCarta(cartaId) {
-  try {
-    if (!partida || partida.manoTerminada) return;
-    partida = await pedir(`/api/partida/${partida.id}/jugar`, { cartaId });
-    dibujar();
-  } catch (error) {
-    mostrarError(error);
-  }
-}
-
-async function cantar(tipo) {
-  try {
-    if (!partida) return;
-    partida = await pedir(`/api/partida/${partida.id}/${tipo}`, {});
-    dibujar();
-  } catch (error) {
-    mostrarError(error);
-  }
-}
-
-async function responderCanto(acepta) {
-  try {
-    if (!partida) return;
-    partida = await pedir(`/api/partida/${partida.id}/responder`, { acepta });
-    dibujar();
-  } catch (error) {
-    mostrarError(error);
-  }
-}
-
-async function irseAlMazo() {
-  try {
-    if (!partida || partida.manoTerminada) return;
-    partida = await pedir(`/api/partida/${partida.id}/mazo`, {});
-    dibujar();
-  } catch (error) {
-    mostrarError(error);
-  }
-}
-
-async function siguienteMano() {
-  try {
-    if (!partida) return;
-    const partidaGanada =
-      (partida.puntosJugador >= partida.objetivo) || (partida.puntosBot >= partida.objetivo);
-
-    if (partidaGanada || !partida.manoTerminada) {
-      await nuevaPartida();
-    } else {
-      partida = await pedir(`/api/partida/${partida.id}/siguiente-mano`, {});
-      dibujar();
-    }
-  } catch (error) {
-    mostrarError(error);
-  }
-}
-
-function volverInicio() {
-  partida = null;
-  
+  if (partida.ultimoResultado) {
+    const firma = JSON.stringify(partida.ultimoResultado) + `-${partida.puntosJugador}-${partida.puntosBot}`;
+    if (firma !== resultadoVistoId) {
+      resultadoVistoId = firma;
+      document.getElementById("tituloResultado").textContent = partida.ultimoResultado.titulo;
+      document.getElementById("ptsResultadoNos").textContent = partida.ultimoResultado.puntosJugador;
+      document.getElementById("ptsResultadoEllos").textContent = partida.ultimoResultado.puntosBot;
+      document.getElementById("detalleResultado").textContent 
