@@ -1,772 +1,98 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>TRUCOIN - Truco Argentino</title>
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10251c">
+<title>TRUCOIN</title>
 <style>
-  :root {
-    --madera-oscura: #2b1408;
-    --madera-media: #4a2410;
-    --madera-clara: #753c1b;
-    --borde-oro: #d4a338;
-    --oro-brillante: #ffd45b;
-    --verde-mesa: #134e32;
-    --verde-oscuro: #082919;
-  }
-
-  * {
-    box-sizing: border-box;
-    user-select: none;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  body {
-    margin: 0;
-    color: #fff;
-    font-family: 'Segoe UI', Roboto, Arial, sans-serif;
-    background: radial-gradient(circle at center, var(--verde-mesa) 0%, var(--verde-oscuro) 100%);
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-  }
-
-  header {
-    text-align: center;
-    padding: 12px 10px;
-    background: linear-gradient(180deg, var(--madera-clara), var(--madera-oscura));
-    border-bottom: 3px solid var(--borde-oro);
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6);
-  }
-
-  header h1 {
-    margin: 0;
-    color: var(--oro-brillante);
-    font-size: clamp(26px, 6vw, 40px);
-    letter-spacing: 2px;
-    text-shadow: 2px 3px 0px #000;
-  }
-
-  header p {
-    margin: 2px 0 0;
-    font-size: 12px;
-    color: #f7e4b2;
-    letter-spacing: 1px;
-  }
-
-  main {
-    flex: 1;
-    width: 100%;
-    max-width: 520px;
-    margin: 0 auto;
-    padding: 10px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-  }
-
-  .hidden {
-    display: none !important;
-  }
-
-  .panel-inicio {
-    background: linear-gradient(180deg, var(--madera-media), var(--madera-oscura));
-    border: 3px solid var(--borde-oro);
-    border-radius: 18px;
-    padding: 20px;
-    margin: auto 0;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.7);
-  }
-
-  .panel-inicio h2 {
-    text-align: center;
-    color: var(--oro-brillante);
-    margin-top: 0;
-    text-shadow: 1px 2px 3px #000;
-  }
-
-  .campo-label {
-    display: block;
-    margin: 14px 0 6px;
-    font-weight: bold;
-    color: #ffe7a3;
-    font-size: 14px;
-  }
-
-  select {
-    width: 100%;
-    padding: 12px;
-    border-radius: 10px;
-    border: 2px solid var(--borde-oro);
-    background: #fff9eb;
-    color: #2b1408;
-    font-size: 16px;
-    font-weight: bold;
-  }
-
-  .info-regla {
-    text-align: center;
-    background: rgba(0, 0, 0, 0.35);
-    padding: 8px;
-    border-radius: 8px;
-    color: var(--oro-brillante);
-    font-size: 14px;
-    margin-top: 14px;
-  }
-
-  .btn-principal {
-    width: 100%;
-    margin-top: 18px;
-    padding: 15px;
-    font-size: 18px;
-    font-weight: 900;
-    color: #2b1408;
-    background: linear-gradient(180deg, #ffe48f, #d49217);
-    border: 2px solid #fff2c2;
-    border-radius: 12px;
-    cursor: pointer;
-    box-shadow: 0 4px 0 #8a5b08, 0 6px 12px rgba(0,0,0,0.5);
-  }
-
-  #juego {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 8px;
-  }
-
-  .hud-superior {
-    background: linear-gradient(180deg, var(--madera-media), var(--madera-oscura));
-    border: 2px solid var(--borde-oro);
-    border-radius: 14px;
-    padding: 8px 12px;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.5);
-  }
-
-  .marcador-grid {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .equipo-box {
-    flex: 1;
-    background: rgba(0, 0, 0, 0.45);
-    border: 1px solid #9c7424;
-    border-radius: 10px;
-    padding: 6px 10px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  .equipo-nombre {
-    font-weight: bold;
-    font-size: 14px;
-    color: #f5deb3;
-  }
-
-  .equipo-puntos {
-    font-size: 24px;
-    font-weight: 900;
-    color: var(--oro-brillante);
-  }
-
-  .estado-mano-bar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 12px;
-    color: #ffe299;
-    margin-top: 6px;
-    padding-top: 4px;
-    border-top: 1px solid rgba(212, 163, 56, 0.3);
-  }
-
-  .reloj-badge {
-    background: rgba(0, 0, 0, 0.45);
-    border: 1px solid var(--borde-oro);
-    border-radius: 999px;
-    padding: 2px 8px;
-    font-weight: 800;
-    color: #ffe7a3;
-  }
-
-  .mesa-arena {
-    flex: 1;
-    background: radial-gradient(circle, #1a6642 0%, #0d3b25 100%);
-    border: 4px solid var(--madera-clara);
-    outline: 2px solid var(--borde-oro);
-    border-radius: 22px;
-    padding: 12px 8px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    position: relative;
-    box-shadow: inset 0 0 25px rgba(0,0,0,0.75);
-    min-height: 390px;
-  }
-
-  .zona-rival {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-  }
-
-  .rival-tag {
-    background: rgba(0,0,0,0.5);
-    padding: 2px 10px;
-    border-radius: 12px;
-    font-size: 11px;
-    color: #ddd;
-    border: 1px solid rgba(255,255,255,0.15);
-  }
-
-  .cartas-fila {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 8px;
-    min-height: 75px;
-  }
-
-  .carta {
-    border-radius: 7px;
-    background: #fff;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.65);
-    transition: transform 0.18s ease, box-shadow 0.18s ease;
-  }
-
-  .reverso {
-    width: 48px;
-    height: auto;
-  }
-
-  .centro-mesa {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    margin: 4px 0;
-  }
-
-  .globo-canto {
-    background: #fff4c2;
-    color: #3a1904;
-    border: 2px solid var(--borde-oro);
-    border-radius: 999px;
-    padding: 3px 14px;
-    font-weight: 900;
-    font-size: 12px;
-    letter-spacing: 0.6px;
-    box-shadow: 0 3px 8px rgba(0,0,0,0.45);
-  }
-
-  .globo-mensaje {
-    background: #fffdf5;
-    color: #2b1408;
-    border: 2px solid var(--borde-oro);
-    border-radius: 16px;
-    padding: 6px 16px;
-    font-weight: 800;
-    font-size: 14px;
-    text-align: center;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
-    max-width: 92%;
-  }
-
-  .jugada {
-    width: 68px;
-    height: auto;
-  }
-
-  .zona-jugador {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding-top: 6px;
-  }
-
-  .mano-abanico {
-    display: flex;
-    justify-content: center;
-    align-items: flex-end;
-    gap: 8px;
-    min-height: 125px;
-  }
-
-  .mi-carta {
-    width: clamp(82px, 23vw, 102px);
-    cursor: pointer;
-  }
-
-  .mi-carta:hover {
-    transform: translateY(-10px);
-    box-shadow: 0 8px 18px rgba(255, 212, 91, 0.45);
-  }
-
-  .mi-carta.deshabilitada {
-    opacity: 0.65;
-    cursor: not-allowed;
-    pointer-events: none;
-  }
-
-  .controles-inferiores {
-    background: linear-gradient(180deg, var(--madera-media), var(--madera-oscura));
-    border: 2px solid var(--borde-oro);
-    border-radius: 14px;
-    padding: 8px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .grid-cantos {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
-  }
-
-  .btn-accion {
-    padding: 10px 6px;
-    font-size: 12px;
-    font-weight: 800;
-    border-radius: 9px;
-    border: 2px solid var(--oro-brillante);
-    background: linear-gradient(180deg, #ffe18a, #cf8d15);
-    color: #281500;
-    cursor: pointer;
-    text-transform: uppercase;
-    box-shadow: 0 3px 0 #7a4e05;
-  }
-
-  .btn-accion:active:not(:disabled) {
-    transform: translateY(2px);
-    box-shadow: 0 1px 0 #7a4e05;
-  }
-
-  .btn-accion:disabled {
-    opacity: 0.38;
-    cursor: not-allowed;
-    box-shadow: none;
-  }
-
-  .btn-flor {
-    background: linear-gradient(180deg, #5ce073, #178a2e);
-    color: #fff;
-    border-color: #a8ffba;
-    box-shadow: 0 3px 0 #0d521b;
-  }
-
-  .btn-mazo {
-    background: linear-gradient(180deg, #e86b58, #9e221b);
-    color: #fff;
-    border-color: #ffb3a8;
-    box-shadow: 0 3px 0 #5e110d;
-  }
-
-  .barra-utilidades {
-    display: flex;
-    justify-content: space-between;
-    gap: 8px;
-  }
-
-  .btn-sec {
-    flex: 1;
-    padding: 8px;
-    font-size: 12px;
-    font-weight: bold;
-    border-radius: 8px;
-    border: 1px solid #a67c2e;
-    background: #241208;
-    color: #f5deb3;
-    cursor: pointer;
-  }
-
-  .modal-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.75);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-    z-index: 100;
-  }
-
-  .modal-box {
-    width: 100%;
-    max-width: 380px;
-    background: linear-gradient(180deg, var(--madera-media), var(--madera-oscura));
-    border: 3px solid var(--oro-brillante);
-    border-radius: 18px;
-    padding: 20px;
-    text-align: center;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.85);
-  }
-
-  .modal-box h3 {
-    margin: 0 0 8px;
-    color: var(--oro-brillante);
-    font-size: 21px;
-  }
-
-  .modal-box p {
-    margin: 0 0 14px;
-    color: #fff3d1;
-    font-size: 14px;
-  }
-
-  .resumen-tantos {
-    display: flex;
-    justify-content: space-around;
-    background: rgba(0, 0, 0, 0.35);
-    border: 1px solid rgba(255, 212, 91, 0.45);
-    border-radius: 12px;
-    padding: 10px;
-    margin-bottom: 12px;
-    font-weight: 800;
-  }
-
-  .modal-botones {
-    display: flex;
-    gap: 10px;
-  }
-
-  .modal-botones button {
-    flex: 1;
-    padding: 12px;
-    font-size: 14px;
-    font-weight: 900;
-    border-radius: 10px;
-    border: 2px solid #fff;
-    cursor: pointer;
-  }
-
-  #aceptar, #btnCerrarResultado {
-    background: linear-gradient(180deg, #5ce073, #178a2e);
-    color: #fff;
-  }
-
-  #rechazar {
-    background: linear-gradient(180deg, #e86b58, #9e221b);
-    color: #fff;
-  }
-
-  #estado {
-    font-size: 12px;
-    text-align: center;
-    color: #ff9c8a;
-    min-height: 16px;
-    margin: 4px 0 0;
-  }
+:root{--gold:#e6bd62;--cream:#fff7e8;--green:#123b2b;--deep:#081b14;--red:#b93838}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#1b5038,#071810 75%);color:var(--cream);font:15px system-ui,Arial;min-height:100vh}
+button,input,select{font:inherit}button{cursor:pointer}
+header{height:62px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;background:#06130e;border-bottom:1px solid #ffffff20;position:sticky;top:0;z-index:4}
+.logo{font-size:25px;font-weight:1000;letter-spacing:2px;color:var(--gold)}.logo span{color:white}
+main{max-width:1000px;margin:auto;padding:18px 14px 40px}.view{display:none}.view.active{display:block}
+.hero,.panel,.tile{background:linear-gradient(145deg,#174832,#0b291d);border:1px solid #52745b;border-radius:18px;padding:20px;box-shadow:0 10px 30px #0004}
+.hero h1{font-size:clamp(32px,7vw,52px);line-height:1.05;margin:10px 0}.gold{color:var(--gold)}.muted{color:#b7c9bb;font-size:13px}
+.actions,.nav,.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
+.btn{border:0;border-radius:11px;padding:11px 15px;background:var(--gold);color:#172319;font-weight:850}
+.btn.alt{background:#ffffff12;color:var(--cream);border:1px solid #ffffff35}.btn.line{background:transparent;border:1px solid var(--gold);color:var(--gold)}
+.nav{margin:18px 0}.nav button{background:#ffffff10;border:1px solid #ffffff24;color:var(--cream);padding:9px 13px;border-radius:10px}.nav button.active{background:var(--gold);color:#172319}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:14px}.tile h3{margin:5px 0}.field{background:#071b13;border:1px solid #55705d;color:white;border-radius:9px;padding:10px;width:100%;margin:5px 0 12px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.tablelist{display:grid;gap:10px;margin-top:12px}.table-row{padding:13px;border:1px solid #55705d;border-radius:12px;background:#092319;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.badge{color:var(--gold);border:1px solid #b99850;border-radius:20px;padding:3px 8px;font-size:11px}
+.modal{display:none;position:fixed;inset:0;background:#000b;z-index:8;place-items:center;padding:15px}.modal.show{display:grid}.modalbox{background:#123b2b;border:1px solid var(--gold);border-radius:17px;padding:20px;width:min(430px,100%);max-height:90vh;overflow:auto}
+.gameboard{position:relative;overflow:hidden;border:9px solid #633e22;border-radius:30px;padding:15px;background:repeating-linear-gradient(0deg,#17613e 0px,#17613e 3px,#155738 4px,#155738 8px);box-shadow:inset 0 0 0 3px #c99a4e,0 18px 35px #0008;min-height:550px}
+.gameboard:before{content:"TRUCOIN";position:absolute;left:50%;top:49%;transform:translate(-50%,-50%) rotate(-18deg);font-size:clamp(35px,10vw,75px);font-weight:1000;letter-spacing:5px;color:#ffffff0b;pointer-events:none}
+.playerline{display:flex;justify-content:space-between;align-items:center;gap:8px;position:relative;z-index:1}.player{display:flex;align-items:center;gap:8px}.avatar{width:35px;height:35px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#182319;font-weight:900}
+.score{font-weight:900;color:#ffe3a0}.status{text-align:center;color:#ffe3a0;font-weight:800;margin:15px 0 5px;min-height:24px;position:relative;z-index:1}
+.teamcards{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:8px 0;position:relative;z-index:1}.mini-label{font-size:11px;color:#e6d8b8;text-align:center;width:100%}
+.hand{display:flex;justify-content:center;gap:8px;margin:13px 0;position:relative;z-index:1}
+.card{width:clamp(76px,22vw,105px);height:145px;border-radius:10px;border:3px solid #d8b45d;background:linear-gradient(145deg,#fffdf4,#e6dcc3);color:#24251f;box-shadow:0 8px 15px #0008;padding:7px;display:flex;flex-direction:column;justify-content:space-between;font-weight:950;text-align:left;position:relative}
+.card .symbol{font-size:40px;text-align:center;line-height:1}.card .rank{font-size:20px}.card .suitname{text-align:center;font-size:10px;text-transform:uppercase;letter-spacing:1px}
+.card.espada{border-color:#5791d2}.card.basto{border-color:#4c985e}.card.oro{border-color:#d7a72c}.card.copa{border-color:#c65b5b}
+.card:disabled{opacity:.45;transform:scale(.96)}.card:not(:disabled):active{transform:translateY(-7px)}
+.played{display:flex;justify-content:center;gap:8px;min-height:115px;align-items:center;position:relative;z-index:1}.played .card{width:67px;height:100px;padding:5px;pointer-events:none}.played .symbol{font-size:28px}
+.controls{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;position:relative;z-index:1}.controls .btn{padding:9px 12px}
+.notice{font-size:12px;color:#c4d2c7;margin-top:14px}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.gameboard{padding:10px;border-width:6px;min-height:540px}.card{height:128px}.played .card{height:94px}.playerline{font-size:13px}}
 </style>
 </head>
-
 <body>
-
-<header>
-  <h1>TRUCOIN</h1>
-  <p>TRUCO ARGENTINO · BARAJA ESPAÑOLA</p>
-</header>
-
+<header><div class="logo">TRU<span>COIN</span></div><div class="muted">Truco argentino</div></header>
 <main>
-
-  <section id="inicio" class="panel-inicio">
-    <h2>CONFIGURAR PARTIDA</h2>
-
-    <label class="campo-label" for="modalidad">Modalidad</label>
-    <select id="modalidad">
-      <option value="1">1 contra 1 (Mano a mano)</option>
-      <option value="2">2 contra 2 (Parejas - Próximamente)</option>
-    </select>
-
-    <label class="campo-label" for="objetivo">Puntos de partida</label>
-    <select id="objetivo">
-      <option value="15">A 15 puntos</option>
-      <option value="30">A 30 puntos</option>
-    </select>
-
-    <div id="reglaFlor" class="info-regla">
-      Partida a 15 puntos: <strong>Sin Flor</strong>
-    </div>
-
-    <button class="btn-principal" onclick="nuevaPartida()">
-      JUGAR AHORA
-    </button>
-  </section>
-
-  <section id="juego" class="hidden">
-
-    <div class="hud-superior">
-      <div class="marcador-grid">
-        <div class="equipo-box">
-          <span class="equipo-nombre">NOS (VOS)</span>
-          <span id="puntosJugador" class="equipo-puntos">0</span>
-        </div>
-        <div class="equipo-box">
-          <span class="equipo-nombre">ELLOS (RIVAL)</span>
-          <span id="puntosBot" class="equipo-puntos">0</span>
-        </div>
-      </div>
-      <div class="estado-mano-bar">
-        <span id="objetivoPartida">A 15 pts · Sin Flor</span>
-        <span id="nivelTruco">Mano: 1 pt</span>
-        <span id="relojTurno" class="reloj-badge">25s</span>
-      </div>
-    </div>
-
-    <div class="mesa-arena">
-      <div class="zona-rival">
-        <span class="rival-tag">RIVAL</span>
-        <div id="cartasBot" class="cartas-fila"></div>
-      </div>
-
-      <div class="centro-mesa">
-        <div id="globoCanto" class="globo-canto">Repartiendo...</div>
-        <div id="mensaje" class="globo-mensaje">Repartiendo...</div>
-        <div id="cartasJugadas" class="cartas-fila"></div>
-      </div>
-
-      <div class="zona-jugador">
-        <div id="misCartas" class="mano-abanico"></div>
-      </div>
-    </div>
-
-    <div class="controles-inferiores">
-      <div class="grid-cantos">
-        <button id="btnEnvido" class="btn-accion" onclick="cantar('envido')">ENVIDO</button>
-        <button id="btnRealEnvido" class="btn-accion" onclick="cantar('real-envido')">REAL ENVIDO</button>
-        <button id="btnFaltaEnvido" class="btn-accion" onclick="cantar('falta-envido')">FALTA ENVIDO</button>
-        <button id="btnTruco" class="btn-accion" onclick="cantar('truco')">TRUCO</button>
-        <button id="flor" class="btn-accion btn-flor hidden" onclick="cantar('flor')">FLOR</button>
-        <button id="btnMazo" class="btn-accion btn-mazo" onclick="irseAlMazo()">MAZO</button>
-      </div>
-
-      <div class="barra-utilidades">
-        <button id="volver" class="btn-sec" onclick="volverInicio()">← SALIR</button>
-        <button id="btnSiguiente" class="btn-sec" onclick="siguienteMano()">SIGUIENTE / NUEVA</button>
-      </div>
-    </div>
-
-  </section>
-
-  <!-- MODAL PARA RESPONDER CANTOS DEL RIVAL -->
-  <div id="respuestaTruco" class="modal-overlay hidden">
-    <div class="modal-box">
-      <h3 id="tituloRespuesta">¡TE CANTARON TRUCO!</h3>
-      <p id="subtituloRespuesta">¿Aceptás el desafío?</p>
-      <div class="modal-botones">
-        <button id="aceptar" onclick="responderCanto(true)">QUIERO</button>
-        <button id="rechazar" onclick="responderCanto(false)">NO QUIERO</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL DE RESULTADO DE TANTO -->
-  <div id="modalResultado" class="modal-overlay hidden">
-    <div class="modal-box">
-      <h3 id="tituloResultado">RESULTADO</h3>
-      <div class="resumen-tantos">
-        <span>NOS: <strong id="ptsResultadoNos">0</strong></span>
-        <span>ELLOS: <strong id="ptsResultadoEllos">0</strong></span>
-      </div>
-      <p id="detalleResultado">Son buenas</p>
-      <div class="modal-botones">
-        <button id="btnCerrarResultado" onclick="cerrarModalResultado()">ACEPTAR</button>
-      </div>
-    </div>
-  </div>
-
-  <p id="estado"></p>
-
+<section id="home" class="view active">
+ <div class="hero"><div class="gold">TRUCO ARGENTINO · COMUNIDAD</div><h1>El truco se juega <span class="gold">acá.</span></h1><p class="muted">Creá una mesa, elegí tu modalidad y jugá con amigos.</p><div class="actions"><button class="btn" onclick="show('lobby')">🎴 Buscar partida</button><button class="btn alt" onclick="openCreate()">＋ Crear mesa</button></div></div>
+ <h2>Elegí cómo jugar</h2><div class="grid">
+  <div class="tile"><h3>⚔️ Uno contra uno</h3><p class="muted">Partida mano a mano.</p><button class="btn line" onclick="configureQuick('1 contra 1')">Jugar</button></div>
+  <div class="tile"><h3>🪵 Dos contra dos</h3><p class="muted">Jugá en equipo. En esta versión de prueba podés ver las cartas de tu compañero.</p><button class="btn line" onclick="configureQuick('2 contra 2')">Jugar</button></div>
+ </div>
+</section>
+<section id="lobby" class="view">
+ <div class="row"><div><h2>Salas de Truco</h2><p class="muted">Mesas de demostración.</p></div><button class="btn" onclick="openCreate()">＋ Crear mesa</button></div>
+ <div id="tables" class="tablelist"></div><button class="btn alt" onclick="show('home')">Volver</button>
+</section>
+<section id="waiting" class="view">
+ <div class="panel"><h2>Sala de espera</h2><div class="gold" id="roomCode">------</div><p class="muted" id="roomInfo"></p><div id="seats" class="tablelist"></div><div class="actions"><button class="btn" onclick="addDemoPlayer()">Simular jugador</button><button class="btn" onclick="beginRoom()">Empezar demo</button><button class="btn alt" onclick="show('lobby')">Volver</button></div><p class="notice">El ingreso de otros teléfonos requiere conectar esta interfaz al servidor online.</p></div>
+</section>
+<section id="game" class="view">
+ <div class="row"><div><h2>Mesa de Truco</h2><p class="muted" id="gameInfo"></p></div><button class="btn alt" onclick="show('home')">Salir</button></div>
+ <div class="gameboard">
+  <div class="playerline"><div class="player"><div class="avatar">R</div><div><b id="rivalLabel">Rival</b><div class="muted">Equipo contrario</div></div></div><div class="score">Rival <span id="oppScore">0</span></div></div>
+  <div id="mateArea" style="display:none"><div class="mini-label">TU COMPAÑERO · CARTAS VISIBLES</div><div class="teamcards" id="mateCards"></div></div>
+  <div class="status" id="status">¡Tu turno! Elegí una carta.</div><div class="played" id="played"></div>
+  <div class="playerline"><div class="player"><div class="avatar">V</div><div><b>Vos</b><div class="muted">Tus cartas</div></div></div><div class="score">Vos <span id="myScore">0</span> / <span id="target">15</span></div></div>
+  <div class="hand" id="hand"></div>
+  <div class="controls"><button class="btn line" onclick="call('¡Truco!')">Truco</button><button class="btn line" onclick="call('Envido')">Envido</button><button class="btn line" id="florBtn" style="display:none" onclick="call('Flor')">Flor</button><button class="btn alt" onclick="newHand()">Nueva mano</button><button class="btn alt" onclick="call('Mazo')">Mazo</button></div>
+ </div><p class="notice">Prototipo de interfaz: las cartas se reparten y se muestran, pero todavía no hay reglas completas ni sincronización online.</p>
+</section>
 </main>
-
+<nav class="nav" style="justify-content:center"><button class="active" id="navhome" onclick="show('home')">Inicio</button><button id="navlobby" onclick="show('lobby')">Jugar</button></nav>
+<div class="modal" id="modal"><div class="modalbox"><h2>Crear una mesa</h2><label>Modalidad</label><select id="mode" class="field"><option>1 contra 1</option><option>2 contra 2</option></select><label>Puntaje</label><select id="points" class="field" onchange="florVisibility()"><option value="15">A 15 puntos</option><option value="30">A 30 puntos</option></select><div id="florWrap" style="display:none"><label>Flor</label><select id="flor" class="field"><option>Con flor</option><option>Sin flor</option></select></div><div class="actions"><button class="btn" onclick="createRoom()">Crear sala</button><button class="btn alt" onclick="closeCreate()">Cancelar</button></div></div></div>
 <script>
-let partida = null;
-let cargando = false;
-let resultadoVistoId = null;
-
-const REVERSO = "https://raw.githubusercontent.com/gjenkins20/spanish-playing-cards-svg/main/card_back.svg";
-
-function mostrarError(error) {
-  document.getElementById("estado").textContent = error.message || "Ocurrió un error.";
-}
-
-function limpiarError() {
-  document.getElementById("estado").textContent = "";
-}
-
-async function pedir(url, datos) {
-  if (cargando) return partida;
-  cargando = true;
-  limpiarError();
-
-  try {
-    const opciones = {
-      method: datos ? "POST" : "GET",
-      headers: { "Content-Type": "application/json" }
-    };
-
-    if (datos) opciones.body = JSON.stringify(datos);
-
-    const respuesta = await fetch(url, opciones);
-    const texto = await respuesta.text();
-    let resultado = {};
-
-    try {
-      resultado = texto ? JSON.parse(texto) : {};
-    } catch {
-      throw new Error(texto || `Error del servidor (${respuesta.status})`);
-    }
-
-    if (!respuesta.ok) {
-      throw new Error(resultado.error || `No se pudo completar la acción (${respuesta.status})`);
-    }
-
-    return resultado;
-  } finally {
-    cargando = false;
-  }
-}
-
-document.getElementById("objetivo").addEventListener("change", () => {
-  const valor = document.getElementById("objetivo").value;
-  document.getElementById("reglaFlor").innerHTML =
-    valor === "30"
-      ? "Partida a 30 puntos: <strong>Con Flor habilitada</strong>"
-      : "Partida a 15 puntos: <strong>Sin Flor</strong>";
-});
-
-function actualizarReloj() {
-  const badge = document.getElementById("relojTurno");
-  if (!partida || !partida.turnoExpiraEn || partida.manoTerminada || partida.partidaTerminada) {
-    badge.textContent = "--";
-    return;
-  }
-  const segundos = Math.max(0, Math.ceil((partida.turnoExpiraEn - Date.now()) / 1000));
-  badge.textContent = `${segundos}s`;
-}
-
-setInterval(actualizarReloj, 500);
-
-function cerrarModalResultado() {
-  document.getElementById("modalResultado").classList.add("hidden");
-}
-
-async function nuevaPartida() {
-  try {
-    if (document.getElementById("modalidad").value === "2") {
-      alert("La modalidad 2 contra 2 estará disponible próximamente.");
-      return;
-    }
-
-    const objetivo = Number(document.getElementById("objetivo").value);
-    resultadoVistoId = null;
-    cerrarModalResultado();
-    partida = await pedir("/api/partida/nueva", { objetivo });
-
-    document.getElementById("inicio").classList.add("hidden");
-    document.getElementById("juego").classList.remove("hidden");
-
-    dibujar();
-  } catch (error) {
-    mostrarError(error);
-  }
-}
-
-function dibujar() {
-  if (!partida) return;
-
-  document.getElementById("puntosJugador").textContent = partida.puntosJugador ?? 0;
-  document.getElementById("puntosBot").textContent = partida.puntosBot ?? 0;
-
-  document.getElementById("objetivoPartida").textContent =
-    `A ${partida.objetivo} pts · ${partida.florHabilitada ? "Con Flor" : "Sin Flor"}`;
-
-  const nivel = partida.trucoNivel || 1;
-  const nombresNivel = ["", "Mano: 1 pt", "Truco: 2 pts", "Retruco: 3 pts", "Vale cuatro: 4 pts"];
-  document.getElementById("nivelTruco").textContent = nombresNivel[nivel] || nombresNivel[1];
-
-  const btnTruco = document.getElementById("btnTruco");
-  const textosBotonTruco = ["", "TRUCO", "RETRUCO", "VALE CUATRO", "VALE CUATRO"];
-  btnTruco.textContent = textosBotonTruco[nivel] || "TRUCO";
-
-  const partidaGanada =
-    (partida.puntosJugador >= partida.objetivo) || (partida.puntosBot >= partida.objetivo);
-
-  document.getElementById("globoCanto").textContent = partida.globoMesa || "En juego";
-
-  if (partidaGanada) {
-    const ganoJugador = partida.puntosJugador >= partida.objetivo;
-    document.getElementById("mensaje").textContent =
-      ganoJugador ? "¡GANASTE LA PARTIDA!" : "EL RIVAL GANÓ LA PARTIDA";
-  } else {
-    document.getElementById("mensaje").textContent = partida.mensaje || "Tu turno";
-  }
-
-  const bot = document.getElementById("cartasBot");
-  bot.innerHTML = "";
-  const restantes = partida.cartasBotRestantes ?? 0;
-  for (let i = 0; i < restantes; i++) {
-    const img = document.createElement("img");
-    img.src = REVERSO;
-    img.alt = "Carta oculta";
-    img.className = "carta reverso";
-    bot.appendChild(img);
-  }
-
-  const mesa = document.getElementById("cartasJugadas");
-  mesa.innerHTML = "";
-  (partida.cartasJugadas || []).forEach(jugada => {
-    const img = document.createElement("img");
-    img.src = jugada.carta.imagen;
-    img.alt = `${jugada.carta.numero} de ${jugada.carta.palo}`;
-    img.className = "carta jugada";
-    mesa.appendChild(img);
-  });
-
-  const mano = document.getElementById("misCartas");
-  mano.innerHTML = "";
-  const bloquearCartas = partida.manoTerminada || partidaGanada || Boolean(partida.cantoPendiente);
-
-  (partida.cartas || []).forEach(carta => {
-    const img = document.createElement("img");
-    img.src = carta.imagen;
-    img.alt = `${carta.numero} de ${carta.palo}`;
-    img.className = "carta mi-carta" + (bloquearCartas ? " deshabilitada" : "");
-    if (!bloquearCartas) {
-      img.onclick = () => jugarCarta(carta.id);
-    }
-    mano.appendChild(img);
-  });
-
-  const botonFlor = document.getElementById("flor");
-  if (partida.florHabilitada && partida.florPendiente && partida.tieneFlor && !partida.manoTerminada) {
-    botonFlor.classList.remove("hidden");
-  } else {
-    botonFlor.classList.add("hidden");
-  }
-
-  const modalRespuesta = document.getElementById("respuestaTruco");
-  if (partida.cantoPendiente && !partida.manoTerminada && !partidaGanada) {
-    const nombreCanto = String(partida.cantoEtiqueta || partida.cantoPendiente).toUpperCase();
-    document.getElementById("tituloRespuesta").textContent = `¡TE CANTARON ${nombreCanto}!`;
-    modalRespuesta.classList.remove("hidden");
-  } else {
-    modalRespuesta.classList.add("hidden");
-  }
-
-  if (partida.ultimoResultado) {
-    const firma = JSON.stringify(partida.ultimoResultado) + `-${partida.puntosJugador}-${partida.puntosBot}`;
-    if (firma !== resultadoVistoId) {
-      resultadoVistoId = firma;
-      document.getElementById("tituloResultado").textContent = partida.ultimoResultado.titulo;
-      document.getElementById("ptsResultadoNos").textContent = partida.ultimoResultado.puntosJugador;
-      document.getElementById("ptsResultadoEllos").textContent = partida.ultimoResultado.puntosBot;
-      document.getElementById("detalleResultado").textContent 
+const suits=[{id:'espada',name:'Espadas',symbol:'⚔️'},{id:'basto',name:'Bastos',symbol:'🌿'},{id:'oro',name:'Oros',symbol:'🪙'},{id:'copa',name:'Copas',symbol:'🏆'}];
+const ranks=[1,2,3,4,5,6,7,10,11,12];
+let rooms=[],activeRoom=null,modeNow='1 contra 1',targetNow=15,florNow='Sin flor',hand=[],mateHand=[],myScore=0,oppScore=0,used=0;
+function show(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.getElementById('navhome').classList.toggle('active',id==='home');document.getElementById('navlobby').classList.toggle('active',id==='lobby');if(id==='lobby')renderRooms()}
+function openCreate(){document.getElementById('modal').classList.add('show');florVisibility()}
+function closeCreate(){document.getElementById('modal').classList.remove('show')}
+function florVisibility(){document.getElementById('florWrap').style.display=document.getElementById('points').value==='30'?'block':'none'}
+function code(){return Math.random().toString(36).slice(2,8).toUpperCase()}
+function createRoom(){let pts=Number(document.getElementById('points').value);let mode=document.getElementById('mode').value;let room={code:code(),mode,points:pts,flor:pts===30?document.getElementById('flor').value:'Sin flor',players:['Vos']};rooms.unshift(room);closeCreate();openRoom(room)}
+function configureQuick(mode){document.getElementById('mode').value=mode;openCreate()}
+function openRoom(room){activeRoom=room;document.getElementById('roomCode').textContent=room.code;document.getElementById('roomInfo').textContent=room.mode+' · '+room.points+' puntos · '+room.flor;renderSeats();show('waiting')}
+function renderSeats(){let count=activeRoom.mode==='2 contra 2'?4:2;document.getElementById('seats').innerHTML=Array.from({length:count},(_,i)=>`<div class="table-row"><b>${activeRoom.players[i]||'Lugar disponible'}</b><span class="badge">${i< count/2?'Equipo 1':'Equipo 2'}</span></div>`).join('')}
+function addDemoPlayer(){let max=activeRoom.mode==='2 contra 2'?4:2;if(activeRoom.players.length<max){activeRoom.players.push('Invitado '+activeRoom.players.length);renderSeats()}else alert('La mesa está completa.')}
+function beginRoom(){startGame(activeRoom.mode,activeRoom.points,activeRoom.flor)}
+function renderRooms(){document.getElementById('tables').innerHTML=rooms.length?rooms.map((r,i)=>`<div class="table-row"><div><b>${r.mode}</b><div class="muted">${r.points} puntos · ${r.flor} · Código ${r.code}</div></div><button class="btn" onclick="openRoom(rooms[${i}])">Entrar</button></div>`).join(''):'<div class="panel">Todavía no hay salas. ¡Creá la primera!</div>'}
+function deck(){let d=[];for(const s of suits)for(const n of ranks)d.push({n,s});for(let i=d.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}return d}
+function cardName(n){return ({1:'As',10:'Sota',11:'Caballo',12:'Rey'})[n]||String(n)}
+function cardHTML(c,disabled=false,small=false){return `<button class="card ${c.s.id}" ${disabled?'disabled':''}><span class="rank">${cardName(c.n)}</span><span class="symbol">${c.s.symbol}</span><span class="suitname">${c.s.name}</span></button>`}
+function renderHand(){document.getElementById('hand').innerHTML=hand.map((c,i)=>`<button class="card ${c.s.id}" ${c.used?'disabled':''} onclick="play(${i})"><span class="rank">${cardName(c.n)}</span><span class="symbol">${c.s.symbol}</span><span class="suitname">${c.s.name}</span></button>`).join('');if(modeNow==='2 contra 2'){document.getElementById('mateArea').style.display='block';document.getElementById('mateCards').innerHTML=mateHand.map(c=>cardHTML(c,true,true)).join('')}else document.getElementById('mateArea').style.display='none'}
+function startGame(mode,points,flor){modeNow=mode;targetNow=Number(points)||15;florNow=targetNow===30?flor:'Sin flor';myScore=oppScore=0;document.getElementById('myScore').textContent='0';document.getElementById('oppScore').textContent='0';document.getElementById('target').textContent=targetNow;document.getElementById('gameInfo').textContent=mode+' · '+targetNow+' puntos · '+florNow;document.getElementById('rivalLabel').textContent=mode==='2 contra 2'?'Pareja rival':'Rival';document.getElementById('florBtn').style.display=targetNow===30&&florNow==='Con flor'?'inline-block':'none';show('game');newHand()}
+function newHand(){let d=deck();hand=d.slice(0,3).map(c=>({...c,used:false}));mateHand=modeNow==='2 contra 2'?d.slice(3,6):[];used=0;document.getElementById('played').innerHTML='';document.getElementById('status').textContent='¡Tu turno! Elegí una carta.';renderHand()}
+function play(i){if(!hand[i]||hand[i].used)return;let c=hand[i];c.used=true;used++;let rival=deck()[0];let box=document.getElementById('played');box.innerHTML+=cardHTML(c,true)+cardHTML(rival,true);let won=Math.random()>.5;if(won){myScore++;document.getElementById('status').textContent='¡Ganaste esta baza!'}else{oppScore++;document.getElementById('status').textContent='La pareja rival ganó la baza.'}document.getElementById('myScore').textContent=myScore;document.getElementById('oppScore').textContent=oppScore;renderHand();if(used===3)document.getElementById('status').textContent=myScore>oppScore?'¡Mano para vos!':'Mano para el rival.'}
+function call(action){document.getElementById('status').textContent='Cantaste '+action+' (demostración).'}
+</script>
+</body>
+  </html>
