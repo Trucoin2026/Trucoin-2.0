@@ -95,9 +95,7 @@ select{background:#fff;color:#222;width:100%}
   cursor:pointer;
   transition:transform .18s,filter .18s;
 }
-.mi-carta:active{
-  transform:translateY(-12px) scale(1.04);
-}
+.mi-carta:active{transform:translateY(-12px) scale(1.04)}
 .mi-carta:hover{filter:brightness(1.08)}
 .reverso{width:65px}
 .jugada{width:clamp(65px,18vw,100px)}
@@ -114,8 +112,16 @@ select{background:#fff;color:#222;width:100%}
 }
 .botones button{width:100%}
 #flor{background:linear-gradient(#55d66a,#16832c);color:white}
+#aceptar{background:linear-gradient(#55d66a,#16832c);color:white}
+#rechazar{background:linear-gradient(#e66b57,#a82720);color:white}
 #volver{background:#34251b;color:#fff}
 #estado{font-size:13px;text-align:center;color:#ddd}
+#nivelTruco{
+  text-align:center;
+  color:#ffd45b;
+  font-weight:bold;
+  margin:5px;
+}
 footer{text-align:center;color:#cdbd91;font-size:12px;padding:15px}
 </style>
 </head>
@@ -157,16 +163,11 @@ footer{text-align:center;color:#cdbd91;font-size:12px;padding:15px}
 
   <div class="panel">
     <div class="score">
-      <div>
-        VOS
-        <strong id="puntosJugador">0</strong>
-      </div>
-      <div>
-        RIVAL
-        <strong id="puntosBot">0</strong>
-      </div>
+      <div>VOS<strong id="puntosJugador">0</strong></div>
+      <div>RIVAL<strong id="puntosBot">0</strong></div>
     </div>
     <p id="objetivoPartida" style="text-align:center;color:#ffdc78"></p>
+    <p id="nivelTruco">Mano: 1 punto</p>
   </div>
 
   <div class="panel">
@@ -182,11 +183,19 @@ footer{text-align:center;color:#cdbd91;font-size:12px;padding:15px}
     <div id="misCartas" class="cartas"></div>
   </div>
 
+  <div id="respuestaTruco" class="panel hidden">
+    <h2 id="tituloRespuesta">¡TE CANTARON TRUCO!</h2>
+    <div class="botones">
+      <button id="aceptar" onclick="responderTruco(true)">QUIERO</button>
+      <button id="rechazar" onclick="responderTruco(false)">NO QUIERO</button>
+    </div>
+  </div>
+
   <div class="panel">
     <h2>CANTOS</h2>
     <div class="botones">
-      <button onclick="cantar('envido')">ENVIDO</button>
-      <button onclick="cantar('truco')">TRUCO</button>
+      <button id="btnEnvido" onclick="cantar('envido')">ENVIDO</button>
+      <button id="btnTruco" onclick="cantar('truco')">TRUCO</button>
       <button id="flor" class="hidden" onclick="cantar('flor')">FLOR</button>
     </div>
   </div>
@@ -203,9 +212,7 @@ footer{text-align:center;color:#cdbd91;font-size:12px;padding:15px}
 
 </main>
 
-<footer>
-  TRUCOIN · Baraja española de 40 cartas.
-</footer>
+<footer>TRUCOIN · Baraja española de 40 cartas.</footer>
 
 <script>
 let partida = null;
@@ -218,15 +225,15 @@ function mostrarError(error){
     error.message || "Ocurrió un error.";
 }
 
-async function pedir(url, datos){
+async function pedir(url,datos){
   const opciones = {
     method: datos ? "POST" : "GET",
-    headers: {"Content-Type":"application/json"}
+    headers:{"Content-Type":"application/json"}
   };
 
   if(datos) opciones.body = JSON.stringify(datos);
 
-  const respuesta = await fetch(url, opciones);
+  const respuesta = await fetch(url,opciones);
   const resultado = await respuesta.json();
 
   if(!respuesta.ok){
@@ -280,6 +287,13 @@ function dibujar(){
   document.getElementById("mensaje").textContent =
     partida.mensaje || "Tu turno.";
 
+  const nivel = partida.trucoNivel || 1;
+  const nombres = ["","Mano: 1 punto","Truco: 2 puntos",
+                   "Retruco: 3 puntos","Vale cuatro: 4 puntos"];
+
+  document.getElementById("nivelTruco").textContent =
+    nombres[nivel] || nombres[1];
+
   const bot = document.getElementById("cartasBot");
   bot.innerHTML = "";
 
@@ -310,10 +324,7 @@ function dibujar(){
     img.src = carta.imagen;
     img.alt = carta.numero + " de " + carta.palo;
     img.className = "carta mi-carta";
-    img.title = "Jugar carta";
-
     img.onclick = ()=>jugarCarta(carta.id);
-
     mano.appendChild(img);
   });
 
@@ -324,6 +335,14 @@ function dibujar(){
   }else{
     botonFlor.classList.add("hidden");
   }
+
+  document.getElementById("respuestaTruco").classList.add("hidden");
+
+  document.getElementById("btnEnvido").disabled =
+    partida.manoTerminada || partida.envidoCantado;
+
+  document.getElementById("btnTruco").disabled =
+    partida.manoTerminada || nivel >= 4;
 
   document.getElementById("estado").textContent =
     partida.manoTerminada ? "Partida finalizada." : "";
@@ -357,6 +376,16 @@ async function cantar(tipo){
   }catch(error){
     mostrarError(error);
   }
+}
+
+async function responderTruco(acepta){
+  if(!partida) return;
+
+  alert(
+    acepta
+    ? "La respuesta se conectará con el servidor en la próxima actualización."
+    : "El rechazo se conectará con el servidor en la próxima actualización."
+  );
 }
 
 function volverInicio(){
