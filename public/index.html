@@ -3,314 +3,369 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TRUCOIN</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#17110c;color:#fff;font-family:Arial,sans-serif}
-header{text-align:center;padding:20px;background:linear-gradient(120deg,#25170e,#70451c);border-bottom:3px solid #c99a3c}
-.logo{font-size:35px;font-weight:900;letter-spacing:4px;color:#f4d17a;text-shadow:2px 3px 4px #000}
-.subtitle{font-size:11px;letter-spacing:3px;color:#e9d7ae}
-main{max-width:650px;margin:auto;padding:14px}
-.panel{background:#17452e;border:2px solid #b88a3c;border-radius:15px;padding:15px;margin-bottom:14px;box-shadow:0 5px 15px #0008}
-h2{text-align:center;color:#f4d17a;margin:5px 0 15px}
-h3{text-align:center;color:#f4d17a}
-button{border:0;border-radius:10px;padding:12px 14px;margin:4px;font-weight:bold;background:#e5b94f;color:#241708;cursor:pointer}
+body{
+  margin:0;
+  color:#fff;
+  font-family:Arial,sans-serif;
+  background:radial-gradient(#174d32,#062719);
+  min-height:100vh;
+}
+header{
+  text-align:center;
+  padding:15px 8px;
+  background:linear-gradient(#542b12,#1e1008);
+  border-bottom:4px solid #c99a32;
+}
+header h1{
+  margin:0;
+  color:#ffd45b;
+  font-size:clamp(30px,8vw,52px);
+  text-shadow:2px 3px 4px #000;
+}
+header p{margin:3px;color:#fff1c4}
+main{max-width:950px;margin:auto;padding:12px}
+.panel{
+  background:#102b20;
+  border:2px solid #c99a32;
+  border-radius:15px;
+  padding:15px;
+  margin:12px 0;
+  box-shadow:0 4px 12px #0008;
+}
+h2{text-align:center;color:#ffd45b}
+button,select{
+  border:2px solid #ffd45b;
+  border-radius:10px;
+  padding:12px 16px;
+  font-size:16px;
+  font-weight:bold;
+}
+button{
+  color:#281500;
+  background:linear-gradient(#ffe18a,#d99719);
+  cursor:pointer;
+}
 button:disabled{opacity:.4;cursor:not-allowed}
-.buttons{display:flex;justify-content:center;flex-wrap:wrap;gap:5px}
-.choice{width:45%;min-width:120px;padding:18px 8px;background:#103622;color:white;border:2px solid #c99a3c;font-size:18px}
-.choice.selected{background:#c99a3c;color:#241708}
-.primary{background:#e7bd58}
-.secondary{background:#d6d0c1}
-.danger{background:#a52b2b;color:white}
-.notice{text-align:center;color:#e8d8b6;font-size:12px;line-height:1.5}
-.score{display:flex;gap:10px;text-align:center}
-.score div{flex:1;background:#103622;padding:12px;border-radius:10px}
-.score strong{display:block;font-size:30px;color:#f4d17a}
-.area{min-height:105px;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:10px}
-.card{width:76px;height:112px;background:#fffdf3;color:#171717;border:3px solid #d4c7a5;border-radius:9px;padding:7px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 4px 8px #0008;cursor:pointer;transition:transform .25s}
-.card:active{transform:translateY(-12px)}
-.card .number{font-size:19px;font-weight:bold}
-.card .suit{text-align:center;font-size:30px}
-.red{color:#bd1717}
-.black{color:#171717}
-.back{background:repeating-linear-gradient(45deg,#8b1d1d,#8b1d1d 6px,#f2d6a0 6px,#f2d6a0 10px);border:4px solid white}
-.small-card{width:58px;height:84px;cursor:default}
-.message{text-align:center;min-height:40px;padding:12px;color:#ffe2a0;font-weight:bold}
-.played{display:flex;justify-content:center;flex-wrap:wrap;gap:12px}
-.played-group{text-align:center;font-size:11px;color:#f4d17a}
-#game{display:none}
-#florButton{display:none}
-#modeMessage{min-height:18px}
+select{background:#fff;color:#222;width:100%}
+.primary{width:100%;margin-top:12px;font-size:19px}
+.hidden{display:none!important}
+.score{
+  display:flex;
+  justify-content:space-around;
+  gap:10px;
+  text-align:center;
+}
+.score div{
+  background:#071d14;
+  border:2px solid #d5a53c;
+  border-radius:12px;
+  padding:10px;
+  flex:1;
+}
+.score strong{display:block;font-size:30px;color:#ffd34d}
+#mensaje{
+  text-align:center;
+  color:#ffe18a;
+  font-weight:bold;
+  font-size:18px;
+  padding:12px;
+}
+.cartas{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:10px;
+  min-height:125px;
+  padding:8px 0;
+}
+.carta{
+  width:clamp(85px,25vw,135px);
+  height:auto;
+  border-radius:8px;
+  background:white;
+  box-shadow:0 5px 12px #0009;
+}
+.mi-carta{
+  cursor:pointer;
+  transition:transform .18s,filter .18s;
+}
+.mi-carta:active{
+  transform:translateY(-12px) scale(1.04);
+}
+.mi-carta:hover{filter:brightness(1.08)}
+.reverso{width:65px}
+.jugada{width:clamp(65px,18vw,100px)}
+.seccion-titulo{
+  text-align:center;
+  color:#f8d77a;
+  font-weight:bold;
+  margin:10px 0 3px;
+}
+.botones{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:9px;
+}
+.botones button{width:100%}
+#flor{background:linear-gradient(#55d66a,#16832c);color:white}
+#volver{background:#34251b;color:#fff}
+#estado{font-size:13px;text-align:center;color:#ddd}
+footer{text-align:center;color:#cdbd91;font-size:12px;padding:15px}
 </style>
 </head>
+
 <body>
+
 <header>
-  <div class="logo">TRUCOIN</div>
-  <div class="subtitle">EL TRUCO ARGENTINO ONLINE</div>
+  <h1>TRUCOIN</h1>
+  <p>EL TRUCO ARGENTINO ONLINE</p>
 </header>
 
 <main>
-<section id="home">
-  <div class="panel">
-    <h2>BIENVENIDO A TRUCOIN</h2>
-    <h3>Elegí la modalidad</h3>
-    <div class="buttons">
-      <button class="choice selected" id="mode1" onclick="elegirModo('1vs1')">1 VS 1</button>
-      <button class="choice" id="mode2" onclick="elegirModo('2vs2')">2 VS 2</button>
-    </div>
-    <p class="notice" id="modeMessage">Partida individual contra el rival.</p>
-  </div>
 
-  <div class="panel">
-    <h3>¿A CUÁNTOS PUNTOS?</h3>
-    <div class="buttons">
-      <button class="choice selected" id="score15" onclick="elegirPuntos(15)">
-        15 PUNTOS<br><small>SIN FLOR</small>
-      </button>
-      <button class="choice" id="score30" onclick="elegirPuntos(30)">
-        30 PUNTOS<br><small>CON FLOR</small>
-      </button>
-    </div>
-  </div>
+<section id="inicio" class="panel">
+  <h2>¡Bienvenido a TRUCOIN!</h2>
 
-  <div class="panel">
-    <h3>APUESTA</h3>
-    <p class="notice">La selección de dinero real todavía no está habilitada. Primero probaremos el juego.</p>
-  </div>
+  <p>Modalidad</p>
+  <select id="modalidad">
+    <option value="1">1 contra 1</option>
+    <option value="2">2 contra 2 - próximamente</option>
+  </select>
 
-  <div class="panel">
-    <button class="primary" style="width:100%;font-size:18px" onclick="nuevaPartida()">
-      COMENZAR PARTIDA
-    </button>
-  </div>
+  <p>¿A cuántos puntos?</p>
+  <select id="objetivo">
+    <option value="15">15 puntos</option>
+    <option value="30">30 puntos</option>
+  </select>
+
+  <p id="reglaFlor" style="text-align:center;color:#f6d879">
+    Partida a 15 puntos: sin Flor.
+  </p>
+
+  <button class="primary" onclick="nuevaPartida()">
+    COMENZAR PARTIDA
+  </button>
 </section>
 
-<section id="game">
+<section id="juego" class="hidden">
+
   <div class="panel">
-    <h2>MARCADOR</h2>
     <div class="score">
-      <div>VOS<strong id="scorePlayer">0</strong></div>
-      <div>RIVAL<strong id="scoreBot">0</strong></div>
+      <div>
+        VOS
+        <strong id="puntosJugador">0</strong>
+      </div>
+      <div>
+        RIVAL
+        <strong id="puntosBot">0</strong>
+      </div>
     </div>
-    <p class="notice" id="objectiveLabel">Partida a 15 puntos</p>
+    <p id="objetivoPartida" style="text-align:center;color:#ffdc78"></p>
   </div>
 
   <div class="panel">
-    <h2>RIVAL</h2>
-    <div class="area" id="botCards"></div>
-  </div>
+    <div class="seccion-titulo">CARTAS DEL RIVAL</div>
+    <div id="cartasBot" class="cartas"></div>
 
-  <div class="panel">
-    <h2>MESA</h2>
-    <div class="message" id="message">Esperando...</div>
-    <div class="played" id="played"></div>
-  </div>
+    <div class="seccion-titulo">MESA</div>
+    <div id="cartasJugadas" class="cartas"></div>
 
-  <div class="panel">
-    <h2>TUS CARTAS</h2>
-    <div class="area" id="playerCards"></div>
-    <p class="notice">Tocá una carta para jugarla.</p>
+    <div id="mensaje">Esperando...</div>
+
+    <div class="seccion-titulo">TUS CARTAS</div>
+    <div id="misCartas" class="cartas"></div>
   </div>
 
   <div class="panel">
     <h2>CANTOS</h2>
-    <div class="buttons">
-      <button onclick="cantarEnvido('envido')">ENVIDO</button>
-      <button onclick="cantarEnvido('real')">REAL ENVIDO</button>
-      <button onclick="cantarEnvido('falta')">FALTA ENVIDO</button>
-    </div>
-    <div class="buttons">
-      <button id="florButton" onclick="cantarFlor()">FLOR</button>
-    </div>
-    <div class="buttons">
-      <button onclick="cantarTruco('truco')">TRUCO</button>
-      <button onclick="cantarTruco('retruco')">RETRUCO</button>
-      <button onclick="cantarTruco('vale4')">VALE CUATRO</button>
+    <div class="botones">
+      <button onclick="cantar('envido')">ENVIDO</button>
+      <button onclick="cantar('truco')">TRUCO</button>
+      <button id="flor" class="hidden" onclick="cantar('flor')">FLOR</button>
     </div>
   </div>
 
   <div class="panel">
-    <div class="buttons">
-      <button class="secondary" onclick="volverInicio()">VOLVER</button>
-      <button class="primary" onclick="nuevaPartida()">NUEVA PARTIDA</button>
-    </div>
+    <button id="volver" onclick="volverInicio()">VOLVER</button>
+    <button onclick="nuevaPartida()" style="float:right">NUEVA PARTIDA</button>
+    <div style="clear:both"></div>
   </div>
+
 </section>
+
+<p id="estado"></p>
+
 </main>
 
+<footer>
+  TRUCOIN · Baraja española de 40 cartas.
+</footer>
+
 <script>
-let partida=null;
-let bloqueado=false;
-let modo="1vs1";
-let objetivo=15;
+let partida = null;
 
-const nombres={
-  1:"AS",2:"2",3:"3",4:"4",5:"5",6:"6",7:"7",
-  10:"SOTA",11:"CABALLO",12:"REY"
-};
+const REVERSO =
+"https://raw.githubusercontent.com/gjenkins20/spanish-playing-cards-svg/main/card_back.svg";
 
-const simbolos={
-  espadas:"♠",bastos:"♣",oros:"♦",copas:"♥"
-};
-
-function elegirModo(valor){
-  modo=valor;
-  document.getElementById("mode1").classList.toggle("selected",modo==="1vs1");
-  document.getElementById("mode2").classList.toggle("selected",modo==="2vs2");
-  document.getElementById("modeMessage").textContent=
-    modo==="1vs1"
-    ?"Partida individual contra el rival."
-    :"Modalidad en parejas: próximamente disponible.";
+function mostrarError(error){
+  document.getElementById("estado").textContent =
+    error.message || "Ocurrió un error.";
 }
 
-function elegirPuntos(valor){
-  objetivo=valor;
-  document.getElementById("score15").classList.toggle("selected",valor===15);
-  document.getElementById("score30").classList.toggle("selected",valor===30);
-}
+async function pedir(url, datos){
+  const opciones = {
+    method: datos ? "POST" : "GET",
+    headers: {"Content-Type":"application/json"}
+  };
 
-function crearCarta(carta,pequena=false){
-  const elemento=document.createElement("div");
-  const rojo=carta.palo==="oros"||carta.palo==="copas";
-  elemento.className="card"+(pequena?" small-card":"");
-  elemento.innerHTML=`
-    <div class="number ${rojo?"red":"black"}">${nombres[carta.valor]}</div>
-    <div class="suit ${rojo?"red":"black"}">${simbolos[carta.palo]}</div>
-    <div class="number ${rojo?"red":"black"}" style="text-align:right">${simbolos[carta.palo]}</div>`;
-  return elemento;
-}
+  if(datos) opciones.body = JSON.stringify(datos);
 
-async function pedir(url,datos={}){
-  const respuesta=await fetch(url,{
-    method:"POST",
-    headers:{"Content-Type":"application/json"},
-    body:JSON.stringify(datos)
-  });
-  const resultado=await respuesta.json();
-  if(!respuesta.ok)throw new Error(resultado.error||"Ocurrió un error.");
+  const respuesta = await fetch(url, opciones);
+  const resultado = await respuesta.json();
+
+  if(!respuesta.ok){
+    throw new Error(resultado.error || "No se pudo completar la acción.");
+  }
+
   return resultado;
 }
 
+document.getElementById("objetivo").addEventListener("change",()=>{
+  const valor = document.getElementById("objetivo").value;
+  document.getElementById("reglaFlor").textContent =
+    valor === "30"
+    ? "Partida a 30 puntos: Flor habilitada."
+    : "Partida a 15 puntos: sin Flor.";
+});
+
 async function nuevaPartida(){
-  if(modo==="2vs2"){
-    alert("La modalidad 2 contra 2 todavía está en desarrollo. Por ahora podés probar 1 contra 1.");
-    return;
-  }
   try{
-    partida=await pedir("/api/partida/nueva",{objetivo});
-    bloqueado=false;
-    document.getElementById("home").style.display="none";
-    document.getElementById("game").style.display="block";
-    mostrarPartida();
-  }catch(error){alert(error.message);}
-}
-
-function mostrarPartida(){
-  if(!partida)return;
-
-  document.getElementById("scorePlayer").textContent=partida.puntosJugador;
-  document.getElementById("scoreBot").textContent=partida.puntosBot;
-  document.getElementById("objectiveLabel").textContent=
-    "Partida a "+partida.objetivo+" puntos";
-  document.getElementById("message").textContent=partida.mensaje||"Tu turno.";
-
-  const bot=document.getElementById("botCards");
-  bot.innerHTML="";
-  const cantidadBot=Math.max(0,3-partida.cartasJugadas.length);
-  for(let i=0;i<cantidadBot;i++){
-    const carta=document.createElement("div");
-    carta.className="card back";
-    bot.appendChild(carta);
-  }
-
-  const flor=document.getElementById("florButton");
-  flor.style.display=partida.florHabilitada&&partida.tieneFlor?"inline-block":"none";
-
-  const area=document.getElementById("playerCards");
-  area.innerHTML="";
-  partida.cartas.forEach((carta,indice)=>{
-    const elemento=crearCarta(carta);
-    elemento.onclick=()=>jugar(indice);
-    if(bloqueado||partida.estado==="terminada")elemento.style.opacity=".5";
-    area.appendChild(elemento);
-  });
-
-  const mesa=document.getElementById("played");
-  mesa.innerHTML="";
-  partida.cartasJugadas.forEach((baza,indice)=>{
-    const grupo=document.createElement("div");
-    grupo.className="played-group";
-    const titulo=document.createElement("div");
-    titulo.textContent="BAZA "+(indice+1);
-    const cartas=document.createElement("div");
-    cartas.style.display="flex";
-    cartas.style.gap="5px";
-    if(baza.jugador)cartas.appendChild(crearCarta(baza.jugador,true));
-    if(baza.bot)cartas.appendChild(crearCarta(baza.bot,true));
-    grupo.appendChild(titulo);
-    grupo.appendChild(cartas);
-    mesa.appendChild(grupo);
-  });
-
-  document.querySelectorAll("#game .panel button").forEach(boton=>{
-    if(!["VOLVER","NUEVA PARTIDA"].includes(boton.textContent.trim())){
-      boton.disabled=bloqueado||partida.estado==="terminada";
+    if(document.getElementById("modalidad").value === "2"){
+      alert("La modalidad 2 contra 2 todavía está en desarrollo.");
+      return;
     }
+
+    const objetivo = Number(document.getElementById("objetivo").value);
+
+    partida = await pedir("/api/partida/nueva",{objetivo});
+
+    document.getElementById("inicio").classList.add("hidden");
+    document.getElementById("juego").classList.remove("hidden");
+
+    dibujar();
+  }catch(error){
+    mostrarError(error);
+  }
+}
+
+function dibujar(){
+  if(!partida) return;
+
+  document.getElementById("puntosJugador").textContent =
+    partida.puntosJugador;
+
+  document.getElementById("puntosBot").textContent =
+    partida.puntosBot;
+
+  document.getElementById("objetivoPartida").textContent =
+    "Partida a " + partida.objetivo + " puntos" +
+    (partida.florHabilitada ? " · CON FLOR" : " · SIN FLOR");
+
+  document.getElementById("mensaje").textContent =
+    partida.mensaje || "Tu turno.";
+
+  const bot = document.getElementById("cartasBot");
+  bot.innerHTML = "";
+
+  for(let i=0;i<partida.cartasBotRestantes;i++){
+    const img = document.createElement("img");
+    img.src = REVERSO;
+    img.alt = "Carta oculta";
+    img.className = "carta reverso";
+    bot.appendChild(img);
+  }
+
+  const mesa = document.getElementById("cartasJugadas");
+  mesa.innerHTML = "";
+
+  partida.cartasJugadas.forEach(jugada=>{
+    const img = document.createElement("img");
+    img.src = jugada.carta.imagen;
+    img.alt = jugada.carta.numero + " de " + jugada.carta.palo;
+    img.className = "carta jugada";
+    mesa.appendChild(img);
   });
+
+  const mano = document.getElementById("misCartas");
+  mano.innerHTML = "";
+
+  partida.cartas.forEach(carta=>{
+    const img = document.createElement("img");
+    img.src = carta.imagen;
+    img.alt = carta.numero + " de " + carta.palo;
+    img.className = "carta mi-carta";
+    img.title = "Jugar carta";
+
+    img.onclick = ()=>jugarCarta(carta.id);
+
+    mano.appendChild(img);
+  });
+
+  const botonFlor = document.getElementById("flor");
+
+  if(partida.florHabilitada && partida.florPendiente && partida.tieneFlor){
+    botonFlor.classList.remove("hidden");
+  }else{
+    botonFlor.classList.add("hidden");
+  }
+
+  document.getElementById("estado").textContent =
+    partida.manoTerminada ? "Partida finalizada." : "";
 }
 
-async function jugar(indice){
-  if(!partida||bloqueado||partida.estado!=="jugando")return;
-  bloqueado=true;
-  mostrarPartida();
+async function jugarCarta(cartaId){
   try{
-    const resultado=await pedir("/api/partida/"+partida.id+"/jugar",{indice});
-    partida=resultado.partida;
-  }catch(error){alert(error.message);}
-  bloqueado=false;
-  mostrarPartida();
+    if(!partida || partida.manoTerminada) return;
+
+    partida = await pedir(
+      "/api/partida/" + partida.id + "/jugar",
+      {cartaId}
+    );
+
+    dibujar();
+  }catch(error){
+    mostrarError(error);
+  }
 }
 
-async function cantarEnvido(tipo){
-  if(!partida||bloqueado)return;
-  bloqueado=true;
-  mostrarPartida();
+async function cantar(tipo){
   try{
-    partida=await pedir("/api/partida/"+partida.id+"/envido",{tipo});
-  }catch(error){alert(error.message);}
-  bloqueado=false;
-  mostrarPartida();
-}
+    if(!partida) return;
 
-async function cantarFlor(){
-  if(!partida||bloqueado)return;
-  bloqueado=true;
-  mostrarPartida();
-  try{
-    partida=await pedir("/api/partida/"+partida.id+"/flor",{});
-  }catch(error){alert(error.message);}
-  bloqueado=false;
-  mostrarPartida();
-}
+    partida = await pedir(
+      "/api/partida/" + partida.id + "/" + tipo,
+      {}
+    );
 
-async function cantarTruco(tipo){
-  if(!partida||bloqueado)return;
-  bloqueado=true;
-  mostrarPartida();
-  try{
-    partida=await pedir("/api/partida/"+partida.id+"/truco",{tipo});
-  }catch(error){alert(error.message);}
-  bloqueado=false;
-  mostrarPartida();
+    dibujar();
+  }catch(error){
+    mostrarError(error);
+  }
 }
 
 function volverInicio(){
-  partida=null;
-  bloqueado=false;
-  document.getElementById("game").style.display="none";
-  document.getElementById("home").style.display="block";
+  partida = null;
+  document.getElementById("juego").classList.add("hidden");
+  document.getElementById("inicio").classList.remove("hidden");
+  document.getElementById("estado").textContent = "";
 }
 </script>
+
 </body>
 </html>
